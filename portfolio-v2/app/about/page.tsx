@@ -2,7 +2,6 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import VitalsPanel from "@/components/panels/VitalsPanel";
 import CurrentlyPanel from "@/components/panels/CurrentlyPanel";
-import { getBuildSha } from "@/lib/build";
 import { getSiteConfig, getCommunities } from "@/lib/content";
 import { getSiteImages, isImageSrc } from "@/lib/images";
 import { getAllCommunities } from "@/lib/db/queries";
@@ -56,18 +55,7 @@ export default async function AboutPage() {
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="about"
-        ghost={["ABOUT", "ME"]}
-        readoutTop="whoami :: angel"
-        ticker={[
-          `CS @ ${siteConfig.school} '${siteConfig.graduationYear.slice(2)}`,
-          "board member :: Code For All (1,800+ members)",
-          `reading :: ${siteConfig.currentlyReading}`,
-          "2x hackathon winner",
-        ]}
-        build={getBuildSha()}
-      />
+      <SiteHeader active="about" />
 
       <div className="grid main-side">
         {/* MAIN */}
@@ -294,7 +282,7 @@ export default async function AboutPage() {
         </aside>
       </div>
 
-      <SiteFooter page="about" />
+      <SiteFooter />
     </div>
   );
 }

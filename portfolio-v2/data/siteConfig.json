@@ -50,5 +50,12 @@
   ],
   "slots": {
     "now": { "source": "latestRole", "title": "", "subtitle": "", "body": "", "image": "" }
-  }
+  },
+  "plate": {
+    "heading": "Proceed With Curiosity",
+    "micro": "Passing messages between systems builds up the **SHIP** attribute. At full charge, a log pipeline is delivered and the **FLOW STATE** effect is triggered. Stacks with coffee.",
+    "type": "BACKEND",
+    "element": "Element · Go"
+  },
+  "ticker": ["board member :: Code For All (1,800+ members)", "2x hackathon winner"]
 }

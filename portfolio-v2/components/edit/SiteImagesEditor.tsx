@@ -11,10 +11,10 @@ import Modal from './Modal'
 const FIELDS: { key: keyof SiteImages; label: string }[] = [
   { key: 'profile', label: 'Profile photo (About page)' },
   { key: 'favicon', label: 'Favicon (browser tab)' },
-  { key: 'headerBackground', label: 'Header background' },
+  { key: 'mascot', label: 'Mascot (peeks over boxes, 404 art, 88×31 button)' },
 ]
 
-/** Modal for the images that aren't tied to a panel: profile photo, favicon, header background. */
+/** Modal for the images that aren't tied to a panel: profile photo, favicon, mascot. */
 export default function SiteImagesEditor({ value }: { value: SiteImages }) {
   const [vals, setVals] = useState<SiteImages>(value)
   const [pending, start] = useTransition()

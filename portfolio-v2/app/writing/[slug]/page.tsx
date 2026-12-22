@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
-import { getBuildSha } from '@/lib/build'
 import { getSiteConfig } from '@/lib/content'
 import { getPostBySlug, getPublishedPosts, getEmojis } from '@/lib/db/queries'
 import { toEmojiMap, stripEmoji } from '@/lib/emoji'
@@ -75,13 +74,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="writing"
-        ghost={['NOTES', '& REVIEWS']}
-        readoutTop={`writing :: ${post.kind.toLowerCase()}`}
-        ticker={[stripEmoji(post.title, emojis), `${post.kind} · ${formatDate(post.postDate)}`, 'more at /writing']}
-        build={getBuildSha()}
-      />
+      <SiteHeader active="writing" />
 
       <div className="grid main-side">
         <main className="col">
@@ -179,7 +172,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </aside>
       </div>
 
-      <SiteFooter page="writing" />
+      <SiteFooter />
     </div>
   )
 }

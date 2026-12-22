@@ -8,7 +8,6 @@ import NewPostButton from "@/components/edit/NewPostButton";
 import PostEditButton from "@/components/edit/PostEditButton";
 import { NewProjectButton, ProjectControls } from "@/components/edit/ProjectEdit";
 import { NewCommunityButton, CommunityControls } from "@/components/edit/CommunityEdit";
-import { getBuildSha } from "@/lib/build";
 import { getPublishedPosts, getAllProjects, getAllCommunities, getEmojis } from "@/lib/db/queries";
 import { toEmojiMap } from "@/lib/emoji";
 import RichTitle from "@/components/RichTitle";
@@ -61,18 +60,7 @@ export default async function Home() {
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="home"
-        ghost={["HOME"]}
-        readoutTop="whoami :: angel"
-        ticker={[
-          `now :: ${siteConfig.currentRole}`,
-          siteConfig.statusMessage,
-          `reading :: ${siteConfig.currentlyReading}`,
-          "notes & reviews :: coming soon",
-        ]}
-        build={getBuildSha()}
-      />
+      <SiteHeader active="home" />
 
       <div className="grid three">
         {/* LEFT */}
@@ -236,7 +224,7 @@ export default async function Home() {
         </aside>
       </div>
 
-      <SiteFooter page="home" />
+      <SiteFooter />
     </div>
   );
 }
