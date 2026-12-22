@@ -1,9 +1,7 @@
 /* ============================================================
-   Inline edit layer — chrome + reused form styling.
-   Imported globally in the root layout so the affordances and
-   the reused *Form components are styled on the live site.
-   Form/login rules below are the ones the retired /admin dash
-   used to provide via admin.css.
+   Inline edit layer: toolbar, pencils, popovers, modals and the
+   admin forms they hold, plus the login page. Imported in the root
+   layout so the edit affordances are styled on the live site.
    ============================================================ */
 
 /* ---- reused form styling (from the old admin.css) ---- */
@@ -12,254 +10,246 @@
 .admin-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .admin-form .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
 @media (max-width: 560px) { .admin-form .row3 { grid-template-columns: 1fr; } }
-.admin-form label { font-family: var(--display); font-weight: 600; font-size: 10px; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--olive); }
+.admin-form label { font: 800 10px/1.3 var(--ui); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
 .admin-form input, .admin-form textarea, .admin-form select {
-  font-family: var(--sans); font-size: 13px; color: var(--ink); background: #fff;
-  border: 1px solid var(--line-dk); padding: 8px 10px;
+  font-family: var(--body); font-size: 13px; color: var(--ink); background: #fff;
+  border: 1px solid var(--line); padding: 8px 10px;
 }
-.admin-form textarea { min-height: 260px; resize: vertical; font-family: var(--mono); font-size: 15px; line-height: 1.5; }
-.admin-form .hint { color: var(--ink-faint); font-size: 11px; }
+.admin-form textarea { min-height: 260px; resize: vertical; font-family: var(--pix); font-size: 15px; line-height: 1.5; }
+.admin-form .hint { color: var(--ink-2); font-size: 11px; }
 .admin-actions { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
-.btn { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: 1px;
-  text-transform: uppercase; padding: 9px 18px; cursor: pointer; border: 1px solid var(--olive-dk);
-  background: var(--olive); color: var(--cream); }
-.btn:hover { background: var(--olive-dk); }
-.btn.ghost { background: none; color: var(--olive); }
-.btn.danger { background: none; border-color: var(--rust); color: var(--rust); }
-.btn.danger:hover { background: var(--rust); color: #fff; }
-.admin-cover { max-height: 120px; max-width: 100%; align-self: flex-start; border: 1px solid var(--line-dk); margin-top: 6px; }
+.btn { font: 800 11px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; padding: 10px 18px 9px;
+  cursor: pointer; border: 1px solid var(--blue-ink); background: var(--blue); color: #fff; }
+.btn:hover { background: var(--blue-ink); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn.ghost { background: none; border-color: var(--ink); color: var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: #fff; }
+.btn.danger { background: none; border-color: var(--red); color: var(--red); }
+.btn.danger:hover { background: var(--red); color: #fff; }
+.admin-cover { max-height: 120px; max-width: 100%; align-self: flex-start; border: 1px solid var(--line); margin-top: 6px; }
 
 /* ---- login (root layout now provides these globally) ---- */
-.login-wrap { max-width: 340px; margin: 12vh auto; }
-.login-wrap .box { background: var(--panel); border: 1px solid var(--line-dk); padding: 22px;
-  box-shadow: 2px 4px 14px rgba(0,0,0,0.14); }
-.login-wrap h1 { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: 2px;
-  text-transform: uppercase; color: var(--olive); margin-bottom: 14px; }
-.login-wrap h1 .dot { color: var(--rust); }
-.login-err { color: var(--rust); font-size: 12px; margin-top: 8px; }
+.login-wrap { max-width: 360px; margin: 12vh auto; padding: 0 16px; position: relative; }
+.login-wrap .box { padding: 0 22px 22px; box-shadow: 2px 6px 16px rgba(0,0,0,.14); }
+.login-wrap .login-h { display: flex; justify-content: space-between; align-items: center; margin: 0 -22px 18px; padding: 6px 12px;
+  background: var(--bar); color: #fff; font: 15px/1 var(--pix); letter-spacing: .06em; }
+.login-wrap .login-h .tag { font-size: 14px; }
+.login-wrap h1 { font: 900 34px/1 var(--wide); letter-spacing: -.02em; color: var(--blue); margin-bottom: 4px; }
+.login-wrap h1 .dot { color: var(--orange); }
+.login-wrap .login-sub { font: 12px var(--type); color: var(--ink-2); margin-bottom: 16px; }
+.login-wrap .strip { position: absolute; left: -10px; top: 30px; height: 120px; }
+.login-err { color: var(--red); font-size: 12px; margin-top: 8px; }
 
 /* ---- floating edit toolbar ---- */
 .edit-toolbar {
   position: fixed; left: 16px; bottom: 16px; z-index: 9998;
   display: flex; align-items: center; gap: 6px;
-  background: var(--olive-dk); border: 2px solid var(--rust);
+  background: var(--bar); border: 2px solid var(--blue);
   padding: 7px 10px; box-shadow: 2px 4px 14px rgba(0,0,0,0.28);
 }
-.edit-toolbar .tb-brand {
-  font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: 2px;
-  text-transform: uppercase; color: var(--cream); padding-right: 4px;
-}
-.edit-toolbar .tb-brand .dot { color: var(--rust); }
+.edit-toolbar .tb-brand { font: 16px/1 var(--pix); letter-spacing: .08em; text-transform: uppercase; color: #fff; padding-right: 4px; }
+.edit-toolbar .tb-brand .dot { color: var(--blue); }
 .edit-toolbar button {
-  font-family: var(--display); font-weight: 600; font-size: 11px; letter-spacing: 1px;
-  text-transform: uppercase; padding: 6px 11px; cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.28); background: none; color: #e7e8c8;
+  font: 800 10px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; padding: 7px 11px 6px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.28); background: none; color: #d5d7e0;
 }
 .edit-toolbar button:hover { background: rgba(255,255,255,0.10); color: #fff; }
-.edit-toolbar button.tb-toggle.on { background: var(--rust); border-color: var(--rust); color: #fff; }
+.edit-toolbar button.tb-toggle.on { background: var(--blue); border-color: var(--blue); color: #fff; }
 
 /* ---- editable region affordance ---- */
 .editable { position: relative; }
-.edit-on .editable { outline: 1px dashed rgba(150,90,50,0.45); outline-offset: 3px; }
-.edit-on .editable:hover { outline: 1px dashed var(--rust); background: rgba(179,107,58,0.05); }
+.edit-on .editable { outline: 1px dashed rgba(35,72,220,.45); outline-offset: 3px; }
+.edit-on .editable:hover { outline: 1px dashed var(--blue); background: rgba(35,72,220,.04); }
 .edit-pencil {
   position: absolute; top: -11px; right: -11px; z-index: 6;
   width: 24px; height: 24px; line-height: 1; padding: 0; cursor: pointer;
   display: none; align-items: center; justify-content: center;
-  border: 1px solid var(--rust); background: var(--cream); color: var(--rust);
+  border: 1px solid var(--blue); background: var(--panel); color: var(--blue);
   font-size: 12px; box-shadow: 1px 1px 3px rgba(0,0,0,0.25);
 }
 .edit-on .editable > .edit-pencil { display: flex; }
-.edit-pencil:hover { background: var(--rust); color: #fff; }
+.edit-pencil:hover { background: var(--blue); color: #fff; }
 
 /* ---- popover (anchored inline editor) ---- */
 .edit-pop {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 9997;
   width: min(380px, 88vw); max-height: 72vh; overflow-y: auto; background: var(--panel);
-  border: 1px solid var(--line-dk); border-top: 3px solid var(--rust);
+  border: 1px solid var(--line); border-top: 3px solid var(--blue);
   box-shadow: 2px 6px 20px rgba(0,0,0,0.25); padding: 14px;
 }
-.edit-pop .edit-pop-h {
-  font-family: var(--display); font-weight: 600; font-size: 11px; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--olive); margin-bottom: 10px;
-}
-.edit-pop .edit-pop-h .slash { color: var(--rust); }
+.edit-pop .edit-pop-h { font: 400 15px/1.1 var(--cond); text-transform: uppercase; color: var(--ink); margin-bottom: 10px; }
+.edit-pop .edit-pop-h .slash { color: var(--blue); }
 .edit-pop .admin-form textarea { min-height: 90px; }
 
 /* ---- centered modal (posts / experiences / projects) ---- */
 .edit-backdrop {
-  position: fixed; inset: 0; z-index: 9999; background: rgba(20,16,10,0.55);
+  position: fixed; inset: 0; z-index: 9999; background: rgba(27,28,32,.6);
   display: flex; align-items: flex-start; justify-content: center;
   padding: 6vh 16px; overflow-y: auto;
 }
 .edit-modal {
   width: min(760px, 100%); background: var(--panel);
-  border: 1px solid var(--line-dk); border-top: 4px solid var(--rust);
+  border: 1px solid var(--line); border-top: 4px solid var(--blue);
   box-shadow: 2px 8px 30px rgba(0,0,0,0.4); padding: 22px;
 }
 .edit-modal-h {
   display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
 }
-.edit-modal-h h2 {
-  font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--olive); margin: 0;
-}
-.edit-modal-h h2 .slash { color: var(--rust); }
+.edit-modal-h h2 { font: 400 24px/1 var(--cond); text-transform: uppercase; color: var(--ink); margin: 0; }
+.edit-modal-h h2 .slash { color: var(--blue); }
 .edit-x {
-  background: none; border: 1px solid var(--line-dk); color: var(--ink-dim);
+  background: none; border: 1px solid var(--line); color: var(--ink-2);
   font-size: 15px; line-height: 1; width: 28px; height: 28px; cursor: pointer;
 }
-.edit-x:hover { border-color: var(--rust); color: var(--rust); }
+.edit-x:hover { border-color: var(--blue); color: var(--blue); }
 .edit-modal .admin-form { max-width: none; }
 
 /* ---- inline item controls (edit / delete / reorder) ---- */
 .edit-controls { display: none; gap: 4px; margin-top: 6px; }
 .edit-on .edit-controls { display: flex; flex-wrap: wrap; }
 .edit-mini {
-  font-family: var(--display); font-weight: 600; font-size: 10px; letter-spacing: 1px;
-  text-transform: uppercase; padding: 3px 8px; cursor: pointer;
-  border: 1px solid var(--line-dk); background: var(--panel-hd); color: var(--olive);
+  font: 400 9.5px/1 var(--ui); font-stretch: 85%; letter-spacing: .06em; text-transform: uppercase;
+  padding: 4px 10px 3px; cursor: pointer; border: 0; background: var(--tab); color: var(--tab-ink);
 }
-.edit-mini:hover { border-color: var(--rust); color: var(--rust); }
-.edit-mini.danger:hover { background: var(--rust); border-color: var(--rust); color: #fff; }
+.edit-mini:hover { background: var(--blue); color: #fff; }
+.edit-mini:disabled { opacity: .5; cursor: default; }
+.edit-mini.danger:hover { background: var(--red); border-color: var(--red); color: #fff; }
 
 /* ---- list editor (achievements etc.) ---- */
-.list-item { border: 1px solid var(--line); padding: 10px; background: var(--panel-hd); }
+.list-item { border: 1px solid var(--line); padding: 10px; background: var(--panel-2); }
 .list-item + .list-item { margin-top: 4px; }
 .list-item-h {
   display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
-  font-family: var(--display); font-weight: 600; font-size: 10px; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--olive);
+  font: 15px/1 var(--pix); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
 }
 .list-item-ctrls { display: flex; gap: 3px; }
 
 /* ---- custom emojis: manager modal ---- */
-.emoji-help { font-size: 12px; color: var(--ink-dim); margin-bottom: 14px; }
-.emoji-help code { font-family: var(--mono); font-size: 15px; background: var(--panel-alt); padding: 0 3px; }
+.emoji-help { font-size: 12px; color: var(--ink-2); margin-bottom: 14px; }
+.emoji-help code { font-family: var(--pix); font-size: 15px; background: var(--panel-2); padding: 0 3px; }
 .emoji-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px;
-  border: 1px dashed var(--line-dk); background: var(--hatch), var(--panel-alt); }
+  border: 1px dashed var(--line); background: repeating-linear-gradient(135deg, rgba(0,0,0,.035) 0 1px, transparent 1px 5px), var(--panel-2); }
 .emoji-pick { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
-  cursor: pointer; border: 1px solid var(--line-dk); background: #fff; color: var(--olive);
-  font-family: var(--mono); font-size: 15px; }
-.emoji-pick:hover { border-color: var(--rust); color: var(--rust); }
+  cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  font-family: var(--pix); font-size: 15px; }
+.emoji-pick:hover { border-color: var(--blue); color: var(--blue); }
 .emoji-pick img { max-width: 44px; max-height: 44px; }
-.emoji-name { display: flex; align-items: center; gap: 2px; font-family: var(--mono); font-size: 20px;
-  color: var(--ink-faint); flex: 1; min-width: 160px; }
-.emoji-name input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 18px; color: var(--ink);
-  background: #fff; border: 1px solid var(--line-dk); padding: 4px 8px; }
-.emoji-err { color: var(--rust); font-size: 12px; margin-top: 6px; }
+.emoji-name { display: flex; align-items: center; gap: 2px; font-family: var(--pix); font-size: 20px;
+  color: var(--ink-2); flex: 1; min-width: 160px; }
+.emoji-name input { flex: 1; min-width: 0; font-family: var(--pix); font-size: 18px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); padding: 4px 8px; }
+.emoji-err { color: var(--red); font-size: 12px; margin-top: 6px; }
 .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-top: 14px; }
 .emoji-grid .emoji-err { grid-column: 1 / -1; margin-top: 0; }
-.emoji-none { grid-column: 1 / -1; color: var(--ink-faint); font-size: 12px; font-style: italic; }
+.emoji-none { grid-column: 1 / -1; color: var(--ink-2); font-size: 12px; font-style: italic; }
 .emoji-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 10px 4px 6px; border: 1px solid var(--line); background: var(--panel-hd); }
+  padding: 10px 4px 6px; border: 1px solid var(--line); background: var(--panel-2); }
 .emoji-cell img { width: 32px; height: 32px; object-fit: contain; }
-.emoji-cell-name { font-family: var(--mono); font-size: 14px; color: var(--olive); max-width: 100%;
+.emoji-cell-name { font-family: var(--pix); font-size: 14px; color: var(--ink); max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emoji-del { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; padding: 0; line-height: 1;
-  font-size: 10px; cursor: pointer; border: 1px solid transparent; background: none; color: var(--ink-faint); }
-.emoji-cell:hover .emoji-del { border-color: var(--line-dk); }
-.emoji-del:hover { background: var(--rust); border-color: var(--rust); color: #fff; }
+  font-size: 10px; cursor: pointer; border: 1px solid transparent; background: none; color: var(--ink-2); }
+.emoji-cell:hover .emoji-del { border-color: var(--line); }
+.emoji-del:hover { background: var(--red); border-color: var(--red); color: #fff; }
 
 /* ---- custom emojis: `:` autocomplete in the post editor ---- */
 .emoji-ac { position: fixed; z-index: 10000; list-style: none; min-width: 200px; max-width: 280px;
-  background: var(--panel); border: 1px solid var(--line-dk); border-top: 2px solid var(--rust);
+  background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--blue);
   box-shadow: 2px 6px 18px rgba(0,0,0,0.25); padding: 3px 0; }
 .emoji-ac li { display: flex; align-items: center; gap: 8px; padding: 4px 10px; cursor: pointer;
-  font-family: var(--mono); font-size: 16px; color: var(--ink); }
+  font-family: var(--pix); font-size: 16px; color: var(--ink); }
 .emoji-ac li img { width: 22px; height: 22px; object-fit: contain; }
-.emoji-ac li.on { background: var(--olive); color: var(--cream); }
+.emoji-ac li.on { background: var(--ink); color: var(--panel); }
 
 /* ---- draft marker (only rendered for admins) ---- */
 .draft-tag {
-  display: inline-block; margin-left: 6px; padding: 1px 7px;
-  font-family: var(--display); font-weight: 700; font-size: 9px; letter-spacing: 1px;
-  text-transform: uppercase; color: #fff; background: var(--rust);
-  vertical-align: middle;
+  display: inline-block; margin-left: 6px; padding: 2px 7px 1px; vertical-align: middle;
+  font: 800 9px/1.2 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--sticky);
 }
 
 /* ---- post editor auto save ---- */
-.autosave-status { font-family: var(--mono); font-size: 15px; color: var(--ink-faint); }
-.autosave-status.failed { color: var(--rust); }
+.autosave-status { font-family: var(--pix); font-size: 15px; color: var(--ink-2); }
+.autosave-status.failed { color: var(--red); }
 .autosave-restore {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  padding: 8px 10px; background: var(--panel-hd); border: 1px dashed var(--rust);
+  padding: 8px 10px; background: var(--panel-2); border: 1px dashed var(--blue);
   font-size: 12px; color: var(--ink);
 }
 .autosave-restore span { margin-right: auto; }
 
 /* ---- post editor ---- */
 .edit-modal.wide { width: min(1100px, 100%); }
-.post-form .req { color: var(--rust); }
-.post-form .field-err { color: var(--rust); font-size: 11px; }
-.post-form .title-input { font-family: var(--display); font-size: 18px; font-weight: 600; padding: 6px 10px; }
-.post-form [aria-invalid="true"] { border-color: var(--rust); }
+.post-form .req { color: var(--red); }
+.post-form .field-err { color: var(--red); font-size: 11px; }
+.post-form .title-input { font: 300 20px/1.2 var(--cond); text-transform: uppercase; padding: 6px 10px; }
+.post-form [aria-invalid="true"] { border-color: var(--red); }
 .post-form .row-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 .post-form .row-meta input, .post-form .row-meta select { width: 100%; min-width: 0; }
 .post-form .row-excerpt { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; }
-.post-form .excerpt-input { min-height: 112px; font-family: var(--sans); font-size: 13px; line-height: 1.5; resize: vertical; }
-.post-form label .count { float: right; font-family: var(--mono); font-size: 14px; font-weight: 400;
-  letter-spacing: 0; color: var(--ink-faint); }
-.post-form label .count.over { color: var(--rust); }
-.post-form .publish-toggle { display: flex; align-items: center; gap: 6px; font-family: var(--sans);
+.post-form .excerpt-input { min-height: 112px; font-family: var(--body); font-size: 13px; line-height: 1.5; resize: vertical; }
+.post-form label .count { float: right; font-family: var(--pix); font-size: 14px; font-weight: 400;
+  letter-spacing: 0; color: var(--ink-2); }
+.post-form label .count.over { color: var(--red); }
+.post-form .publish-toggle { display: flex; align-items: center; gap: 6px; font-family: var(--body);
   font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 400; }
 
 /* slug preview under the title */
-.slug-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-family: var(--mono);
-  font-size: 16px; color: var(--ink-dim); }
-.slug-line .slug-path { color: var(--ink-faint); }
-.slug-line .slug-val { color: var(--olive); word-break: break-all; }
-.slug-line .slug-ok { color: var(--olive-lt); }
-.slug-line .field-err { font-family: var(--mono); font-size: 16px; }
-.admin-form .slug-line .slug-input { font-family: var(--mono); font-size: 16px; padding: 1px 6px; min-width: 240px; }
-.slug-edit { background: none; border: 1px solid transparent; color: var(--rust); cursor: pointer;
-  font-family: var(--mono); font-size: 15px; padding: 0 4px; }
-.slug-edit:hover { border-color: var(--rust); }
+.slug-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-family: var(--pix);
+  font-size: 16px; color: var(--ink-2); }
+.slug-line .slug-path { color: var(--ink-2); }
+.slug-line .slug-val { color: var(--ink); word-break: break-all; }
+.slug-line .slug-ok { color: var(--blue); }
+.slug-line .field-err { font-family: var(--pix); font-size: 16px; }
+.admin-form .slug-line .slug-input { font-family: var(--pix); font-size: 16px; padding: 1px 6px; min-width: 240px; }
+.slug-edit { background: none; border: 1px solid transparent; color: var(--blue); cursor: pointer;
+  font-family: var(--pix); font-size: 15px; padding: 0 4px; }
+.slug-edit:hover { border-color: var(--blue); }
 
 /* cover dropzone */
 .cover-drop {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 6px; min-height: 112px; padding: 10px; cursor: pointer; text-align: center;
-  border: 2px dashed var(--line-dk); background: var(--hatch), var(--panel-alt); color: var(--ink-dim);
+  border: 2px dashed var(--line); background: repeating-linear-gradient(135deg, rgba(0,0,0,.035) 0 1px, transparent 1px 5px), var(--panel-2); color: var(--ink-2);
 }
-.cover-drop:hover, .cover-drop.over, .cover-drop:focus-visible { border-color: var(--rust); color: var(--rust); outline: none; }
-.cover-drop img { max-height: 90px; max-width: 100%; border: 1px solid var(--line-dk); }
-.cover-drop-msg { font-family: var(--mono); font-size: 16px; }
+.cover-drop:hover, .cover-drop.over, .cover-drop:focus-visible { border-color: var(--blue); color: var(--blue); outline: none; }
+.cover-drop img { max-height: 90px; max-width: 100%; border: 1px solid var(--line); }
+.cover-drop-msg { font-family: var(--pix); font-size: 16px; }
 .cover-drop .edit-mini { position: absolute; top: 6px; right: 6px; }
 
 /* markdown body: toolbar + write/preview */
-.md-field { border: 1px solid var(--line-dk); background: #fff; }
+.md-field { border: 1px solid var(--line); background: #fff; }
 .md-bar { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between;
-  background: var(--panel-hd); border-bottom: 1px solid var(--line-dk); }
+  background: var(--panel-2); border-bottom: 1px solid var(--line); }
 .md-tabs, .md-tools { display: flex; align-items: center; }
 .md-tabs button {
-  font-family: var(--display); font-weight: 600; font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
-  padding: 7px 12px; border: none; border-right: 1px solid var(--line-dk); background: none;
-  color: var(--ink-dim); cursor: pointer;
+  font: 800 10px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase;
+  padding: 7px 12px; border: none; border-right: 1px solid var(--line); background: none;
+  color: var(--ink-2); cursor: pointer;
 }
-.md-tabs button.on { background: #fff; color: var(--olive); box-shadow: inset 0 2px 0 var(--rust); }
+.md-tabs button.on { background: #fff; color: var(--ink); box-shadow: inset 0 2px 0 var(--blue); }
 .md-tools { gap: 3px; padding: 4px 6px; }
 .md-tool {
-  min-width: 28px; padding: 3px 7px; cursor: pointer; border: 1px solid var(--line-dk);
-  background: var(--panel); color: var(--olive); font-family: var(--display); font-weight: 600;
-  font-size: 11px; letter-spacing: 0.5px;
+  min-width: 28px; padding: 3px 7px; cursor: pointer; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font: 700 11px/1.4 var(--ui);
 }
-.md-tool:hover { border-color: var(--rust); color: var(--rust); }
+.md-tool:hover { border-color: var(--blue); color: var(--blue); }
 .md-tool-b { font-weight: 700; }
 .md-tool-i { font-style: italic; }
-.md-tool-code { font-family: var(--mono); font-size: 15px; padding: 0 6px; }
-.md-uploading { font-family: var(--mono); font-size: 15px; color: var(--rust); padding-left: 4px; }
+.md-tool-code { font-family: var(--pix); font-size: 15px; padding: 0 6px; }
+.md-uploading { font-family: var(--pix); font-size: 15px; color: var(--blue); padding-left: 4px; }
 .md-panes { display: grid; }
 .admin-form .md-panes textarea { border: none; min-height: 440px; outline: none; }
-.md-preview { min-height: 440px; max-height: 70vh; overflow-y: auto; padding: 10px 14px; background: var(--panel); }
-.md-preview .md-empty { color: var(--ink-faint); font-style: italic; }
+.md-preview { min-height: 440px; max-height: 70vh; overflow-y: auto; background: var(--panel); }
+/* the preview borrows the post page's .article styles, without its pull-quote gutter */
+.md-preview.article { padding: 12px 16px; }
+.md-preview.article blockquote { float: none; width: auto; margin: 0 0 14px; }
+.md-preview .md-empty { color: var(--ink-2); font-style: italic; }
 /* Narrow: one pane at a time. Wide: side by side, tabs not needed. */
 .md-field[data-mode="write"] .md-preview, .md-field[data-mode="preview"] .md-panes textarea { display: none; }
 @media (min-width: 1024px) {
   .md-panes { grid-template-columns: 1fr 1fr; }
   .md-field .md-preview, .md-field .md-panes textarea { display: block !important; }
-  .md-preview { border-left: 1px solid var(--line-dk); max-height: none; height: 0; min-height: 100%; }
+  .md-preview { border-left: 1px solid var(--line); max-height: none; height: 0; min-height: 100%; }
   .md-tabs { display: none; }
 }
 
@@ -267,7 +257,7 @@
 .admin-actions.sticky {
   /* -6vh cancels the backdrop's bottom padding so it pins to the viewport edge */
   position: sticky; bottom: -6vh; z-index: 2; margin: 0 -22px -22px; padding: 12px 22px;
-  background: var(--panel); border-top: 1px solid var(--line-dk); box-shadow: 0 -4px 10px rgba(0,0,0,0.06);
+  background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 10px rgba(0,0,0,0.06);
 }
 
 @media (max-width: 700px) {
@@ -277,3 +267,15 @@
   .admin-actions.sticky { margin: 0 -16px -16px; padding: 10px 16px; flex-wrap: wrap; }
   .admin-form .md-panes textarea, .md-preview { min-height: 320px; }
 }
+
+/* skill icons modal (About) */
+.skill-icons { gap: 8px; }
+.skill-icon-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: end; padding-top: 8px; border-top: 1px dotted var(--line); }
+.skill-icon-row .si-prev { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--ink-2); background: #f4f3ef; }
+.skill-icon-row .si-prev img { width: 30px; height: 30px; object-fit: contain; }
+.skill-icon-row .si-prev b { font: 800 10px/1 var(--ui); text-transform: uppercase; }
+.skill-icon-row .field { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.skill-icon-row .field label { flex-basis: 100%; }
+.skill-icon-row .field input:not([type=file]) { flex: 1; min-width: 160px; }
+.skill-icon-row .field input[type=file] { font-size: 11px; max-width: 200px; }
+.skill-icon-row .admin-cover { display: none; }

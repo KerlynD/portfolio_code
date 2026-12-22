@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { checkPassword } from '@/lib/auth'
 import { setSessionCookie } from '@/lib/session'
+import { dateTag } from '@/lib/dates'
 
 export const metadata = { title: 'Admin — Log in' }
 
@@ -24,10 +25,21 @@ export default async function LoginPage({
   const { error, next } = await searchParams
   return (
     <div className="login-wrap">
+      <div className="strip" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       <div className="box">
+        <p className="login-h">
+          <span>admin :: sign in</span>
+          <span className="tag">{dateTag()}</span>
+        </p>
         <h1>
-          admin<span className="dot">.</span>
+          EDIT<span className="dot">.</span>
         </h1>
+        <p className="login-sub">Signing in turns on edit mode across the site.</p>
         <form action={login} className="admin-form">
           <input type="hidden" name="next" value={next ?? '/'} />
           <div className="field">

@@ -1,36 +1,45 @@
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
-import LostCards from '@/components/lost/LostCards'
+import Rule from '@/components/cutup/Rule'
+import Stencil from '@/components/cutup/Stencil'
+import LostLinks from '@/components/lost/LostLinks'
 import LostPath from '@/components/lost/LostPath'
+import { getSiteConfig } from '@/lib/content'
+import { getSiteImages } from '@/lib/images'
 
 export const metadata = { title: 'Not Found' }
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { mascot } = getSiteImages(await getSiteConfig())
   return (
     <div className="shell">
       <SiteHeader />
 
-      <main className="lost">
-        <section className="panel">
-          <div className="ph">
-            <span className="title big">Lost &amp; Found</span>
-            <span className="arch mono">ERR 404</span>
-          </div>
-          <div className="lost-hero">
-            <div className="lost-big" aria-hidden="true">404</div>
-            <div className="copy">
-              <h1>This page wandered off.</h1>
-              <p>
-                Nothing lives at <LostPath />. It may have moved, or the link was mistyped.
-                Here&apos;s where the good stuff is:
-              </p>
-            </div>
-            <div className="lost-tape" aria-hidden="true" />
-          </div>
-        </section>
-
-        <LostCards />
-      </main>
+      <section className="pg-hero" id="main">
+        <h1 className="sr-only">Page not found</h1>
+        <Stencil word="404" art={{ kind: 'mascot', src: mascot }} className="pg-word lost-word" />
+        <span className="asterisk" aria-hidden="true">
+          &lowast;
+        </span>
+      </section>
+      <section className="pg-spec lost-spec">
+        <div className="strip" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <div>
+          <p className="spec-name">
+            This page wandered off <span>//</span>
+          </p>
+          <p className="lost-copy">
+            Error 404: nothing lives at <LostPath />. It may have moved, or the link was mistyped. Try one of these instead.
+          </p>
+        </div>
+      </section>
+      <Rule />
+      <LostLinks />
 
       <SiteFooter />
     </div>

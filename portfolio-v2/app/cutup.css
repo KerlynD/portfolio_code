@@ -17,6 +17,7 @@
   --peach: #f6dcc0;
   --orange: #e8843a;
   --sticky: #f7e35c;
+  --red: #d8402b;
   --link: #1d3f9a;
   --line: #c4c4bf;
 
@@ -110,7 +111,7 @@ a { color: var(--link); }
 .strip i { flex: 1; }
 .strip i:nth-child(1) { background: #5aa548; }
 .strip i:nth-child(2) { background: var(--orange); }
-.strip i:nth-child(3) { background: #d8402b; }
+.strip i:nth-child(3) { background: var(--red); }
 .strip i:nth-child(4) { background: var(--blue); }
 .asterisk { position: absolute; font: 900 150px/1 var(--ui); color: #9a9a96; opacity: .55; transform: rotate(8deg); pointer-events: none; }
 

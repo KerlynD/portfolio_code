@@ -4,6 +4,10 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import TopBar from '@/components/layout/TopBar'
 import FooterPlate from '@/components/layout/FooterPlate'
+import Rule from '@/components/cutup/Rule'
+import Stencil from '@/components/cutup/Stencil'
+import LostLinks from '@/components/lost/LostLinks'
+import { SITE_IMAGE_DEFAULTS } from '@/lib/images'
 import siteConfig from '@/data/siteConfig.json'
 import { siteLinks } from '@/lib/links'
 import { shortName } from '@/lib/site'
@@ -27,30 +31,40 @@ export default function ErrorPage({
     <div className="shell">
       <TopBar name={NAME} />
 
-      <main className="lost">
-        <section className="panel">
-          <div className="ph">
-            <span className="title big">Something broke</span>
-            <span className="arch mono">ERR 500</span>
+      <section className="pg-hero" id="main">
+        <h1 className="sr-only">Something broke</h1>
+        <Stencil word="500" art={{ kind: 'mascot', src: SITE_IMAGE_DEFAULTS.mascot }} className="pg-word lost-word" />
+        <span className="asterisk" aria-hidden="true">
+          &lowast;
+        </span>
+      </section>
+      <section className="pg-spec lost-spec">
+        <div className="strip" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <div>
+          <p className="spec-name">
+            This page tripped over <span>//</span>
+          </p>
+          <p className="lost-copy">
+            Something went wrong on my end while loading it. Give it another go, or head back to the front page.
+          </p>
+          <div className="lost-actions">
+            <button type="button" className="tab" onClick={reset}>
+              Try again
+            </button>
+            <Link className="tab" href="/">
+              Back to the start
+            </Link>
           </div>
-          <div className="lost-hero">
-            <div className="lost-big" aria-hidden="true">500</div>
-            <div className="copy">
-              <h1>This page tripped over.</h1>
-              <p>
-                Something went wrong on my end while loading it. Give it another go, or head back
-                to the front page.
-              </p>
-              <div className="lost-actions">
-                <button type="button" className="lost-btn" onClick={reset}>Try again</button>
-                <Link href="/">Back to the start »</Link>
-              </div>
-              {error.digest && <div className="lost-ref">ref {error.digest}</div>}
-            </div>
-            <div className="lost-tape" aria-hidden="true" />
-          </div>
-        </section>
-      </main>
+          {error.digest && <p className="lost-ref">ref {error.digest}</p>}
+        </div>
+      </section>
+      <Rule />
+      <LostLinks />
 
       <FooterPlate
         status={siteConfig.statusMessage}
