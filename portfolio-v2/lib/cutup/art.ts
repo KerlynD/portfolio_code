@@ -6,6 +6,8 @@ export type StencilArt =
   | { kind: 'notes'; text: string }
   | { kind: 'collage'; images: string[] }
   | { kind: 'mascot'; src: string }
+  /** Home hero: an image placed so its focus point (0..1 of its size) sits at the middle. */
+  | { kind: 'photo'; src: string; focusX: number; focusY: number; zoom: number }
 
 const settle = (srcs: string[]) => Promise.all(srcs.filter(canvasSafe).map((s) => loadImage(s).catch(() => null)))
 
@@ -60,6 +62,16 @@ export async function painterFor(art: StencilArt): Promise<Painter> {
         g.fillRect(W * 0.38, H * 0.3, W * 0.2, H * 0.2)
       }
     }
+    case 'photo': {
+      const [im] = await settle([art.src])
+      if (!im) throw new Error(`can't read ${art.src} into a canvas`)
+      return (g, W, H, dpr) => {
+        const { w, h, x, y } = placePhoto(im.naturalWidth, im.naturalHeight, W, H, art)
+        g.filter = `blur(${(0.7 * dpr).toFixed(2)}px)`
+        g.drawImage(im, x, y, w, h)
+        g.filter = 'none'
+      }
+    }
     // e.g. 404: three mascots
     case 'mascot': {
       const [im] = await settle([art.src])
@@ -83,4 +95,13 @@ export async function painterFor(art: StencilArt): Promise<Painter> {
       }
     }
   }
+}
+
+/**
+ * Where the hero image lands in a W×H box: zoom 1 covers the box, below 1 it shrinks
+ * (the margin halftones as plain cobalt), and the focus point sits at the centre.
+ */
+export function placePhoto(iw: number, ih: number, W: number, H: number, o: { focusX: number; focusY: number; zoom: number }) {
+  const s = Math.max(W / iw, H / ih) * o.zoom
+  return { s, w: iw * s, h: ih * s, x: W / 2 - o.focusX * iw * s, y: H / 2 - o.focusY * ih * s }
 }
