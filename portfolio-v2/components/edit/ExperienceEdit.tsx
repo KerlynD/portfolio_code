@@ -23,6 +23,7 @@ export function AddRoleButton({ from }: { from?: Experience }) {
   if (!editing || !from) return null
   const preset: RolePreset = {
     company: from.company,
+    shortName: from.shortName,
     logo: from.logo,
     logoFallback: from.logoFallback,
     logoBackground: from.logoBackground,

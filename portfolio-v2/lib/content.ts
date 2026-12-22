@@ -7,6 +7,8 @@ import experiencesJson from '@/data/experiences.json'
 import projectsJson from '@/data/projects.json'
 import communitiesJson from '@/data/communities.json'
 import siteConfigJson from '@/data/siteConfig.json'
+import { parsePeriod } from './period'
+import { today } from './dates'
 
 export type SiteConfig = typeof siteConfigJson
 
@@ -106,6 +108,27 @@ export type ExperienceView = {
   highlights: string[]
   responsibilities: string[]
   current: boolean
+  /** Short company name; `company` when not set. */
+  shortName: string
+  /** YYYY-MM, from the columns or else read from `period`. */
+  start: string | null
+  end: string | null
+  /** next = starts after this month; now = current or this month is inside it. */
+  status: 'now' | 'next' | 'past'
+}
+
+type RoleTimes = Pick<ExperienceView, 'shortName' | 'start' | 'end' | 'status'>
+
+/** Fill in short name, months and status for one role. */
+function roleTimes(
+  e: { company: string; period: string; current: boolean; startMonth?: string | null; endMonth?: string | null; shortName?: string | null },
+  nowMonth: string,
+): RoleTimes {
+  const parsed = parsePeriod(e.period)
+  const start = e.startMonth || parsed.start
+  const end = e.endMonth || (e.startMonth ? null : parsed.end)
+  const status = start && start > nowMonth ? 'next' : e.current || (start && start <= nowMonth && (!end || end >= nowMonth)) ? 'now' : 'past'
+  return { shortName: e.shortName?.trim() || e.company, start, end, status }
 }
 
 /** Roles at one company (a promotion adds a role), newest first. */
@@ -143,6 +166,8 @@ export type ProjectView = {
 }
 
 export const getExperiences = cache(async (): Promise<ExperienceView[]> => {
+  const { y, m } = today()
+  const nowMonth = `${y}-${String(m).padStart(2, '0')}`
   try {
     const rows = await readExperiences()
     if (rows.length) {
@@ -160,6 +185,7 @@ export const getExperiences = cache(async (): Promise<ExperienceView[]> => {
         highlights: e.highlights,
         responsibilities: e.responsibilities,
         current: e.current,
+        ...roleTimes(e, nowMonth),
       }))
     }
   } catch (e) {
@@ -179,6 +205,7 @@ export const getExperiences = cache(async (): Promise<ExperienceView[]> => {
     highlights: (e.highlights as string[]) ?? [],
     responsibilities: (e.responsibilities as string[]) ?? [],
     current: e.id === 'google',
+    ...roleTimes({ company: e.company as string, period: (e.period as string) ?? '', current: e.id === 'google' }, nowMonth),
   }))
 })
 

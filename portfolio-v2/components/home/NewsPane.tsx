@@ -92,7 +92,7 @@ export default function NewsPane({
               {gi > 0 && <hr />}
               <h3>{g.label}</h3>
               {g.items.map((it, i) => (
-                <p className="n" key={i}>
+                <p className="news-item" key={i}>
                   {it}
                   <span className="by">posted by {first}</span>
                 </p>

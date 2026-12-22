@@ -1,0 +1,92 @@
+/* ============================================================
+   Sub-pages: the word hero + spec row, and per-page pieces.
+   ============================================================ */
+
+.pg-hero { position: relative; margin: 0 -6px 4px; }
+.pg-word { height: 210px; }
+.pg-hero .asterisk { right: -40px; top: -46px; font-size: 120px; }
+.pg-spec { display: grid; grid-template-columns: 1.15fr 1fr 1.25fr; gap: 0 34px; padding: 30px 0 26px; font-family: var(--ui); position: relative; align-items: start; }
+.pg-spec > .strip { position: absolute; left: -40px; top: 18px; height: 150px; }
+.pg-stat { display: flex; gap: 12px; align-items: flex-start; }
+.pg-stat .big { font: 500 64px/.85 var(--ui); letter-spacing: -.04em; }
+.pg-stat .cap { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; line-height: 1.4; padding-top: 4px; }
+.pg-note { margin: 14px 0 0; font: 12px/1.45 var(--type); background: var(--panel); border: 1px solid var(--ink); padding: 5px 9px; display: inline-block; transform: rotate(-.6deg); max-width: 340px; }
+.pg-spec .edit-mini { display: block; margin-top: 10px; }
+
+.two { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 22px; align-items: start; }
+.side { display: flex; flex-direction: column; gap: 16px; position: relative; }
+.sticky.note { padding: 12px 14px 10px; transform: rotate(-2deg); margin: 6px 8px 4px; }
+.sticky.note p { margin: 0; font-size: 11px; line-height: 1.4; }
+.sticky.note .cal-h { margin: 0 0 6px; font: 800 14px/1 var(--ui); text-transform: uppercase; }
+.sticky.note b { font-weight: 800; }
+.sticky.note .sep { border-top: 1px dashed rgba(0, 0, 0, .35); margin: 7px 0; }
+
+/* experience */
+.xp { background: var(--panel); padding: 8px 10px 12px; margin-bottom: 16px; position: relative; scroll-margin-top: 16px; }
+.xp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.xp-co { margin: 0; font: 300 30px/.92 var(--cond); text-transform: uppercase; text-align: right; }
+.xp-co small { display: block; font: 400 11px/1.2 var(--cond); letter-spacing: .05em; color: var(--ink-2); margin-top: 3px; }
+.xp-role { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding-top: 12px; }
+.xp-logo { width: 58px; height: 58px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.xp-logo img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) contrast(1.05); transition: filter .2s; }
+.xp:hover .xp-logo img { filter: none; }
+.xp-fb { font: 22px/1 var(--pix); }
+.xp-h { margin: 0; font: 800 17px/1.15 var(--ui); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.xp-h .tag, .xp-older summary .tag { font-size: 15px; font-weight: 400; }
+.tag.now { background: var(--orange); }
+.tag.next { background: var(--ink); color: var(--panel); }
+.xp-team { margin: 3px 0 0; font: 12px var(--type); color: var(--ink-2); }
+.xp-desc { margin: 8px 0 0; font-size: 12px; }
+.xp-list { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: b; }
+.xp-list li { position: relative; padding: 0 0 0 30px; margin: 0 0 8px; font-size: 11.5px; line-height: 1.5; counter-increment: b; }
+.xp-list li::before { content: counter(b, decimal-leading-zero); position: absolute; left: 0; top: 2px; font: 700 9.5px/1 var(--ui); background: var(--ink); color: var(--panel); padding: 3px 3px 2px; }
+.xp-stack { margin-top: 10px; }
+.xp[data-view='shipped'] .xp-stack { display: none; }
+.xp[data-view='stack'] .xp-list { display: none; }
+.xp .tab[aria-selected='true'] { background: var(--ink); color: var(--panel); }
+.xp-older { border-top: 1px dashed var(--ink-2); margin-top: 12px; }
+.xp-older summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 0 0 70px; cursor: pointer; list-style: none; position: relative; }
+.xp-older summary::-webkit-details-marker { display: none; }
+.xp-older summary::before { content: '\25B8'; position: absolute; left: 52px; top: 10px; font-size: 12px; color: var(--ink-2); }
+.xp-older[open] summary::before { content: '\25BE'; }
+.xp-older summary .xp-h { font-size: 14px; }
+.xp-older summary:hover .xp-h { color: var(--blue); }
+.xp-older .xp-role { padding-top: 6px; }
+.xp > .edit-mini { margin-top: 10px; }
+
+/* timeline + stack */
+.tl-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--ui); }
+.tl-svg .yr { font: 15px var(--pix); fill: var(--ink-2); }
+.tl-svg .grid { stroke: var(--line); stroke-width: 1; }
+.tl-svg .now { stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.tl-svg .now-t { font: 700 9px var(--ui); fill: var(--orange); letter-spacing: .06em; }
+.tl-svg .bar { fill: var(--blue); }
+.tl-svg .bar.hot { fill: var(--orange); }
+.tl-svg .bar.next { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 2; }
+.tl-svg .lbl { font: 600 10px var(--ui); fill: var(--ink); }
+.tl-svg .sub { font: 9.5px var(--type); fill: var(--ink-2); }
+.tl-svg a:hover .lbl { fill: var(--blue); text-decoration: underline; }
+.stack-list { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 0; font-size: 11.5px; }
+.stack-list > div { display: contents; }
+.stack-list dt { display: flex; align-items: center; gap: 8px; }
+.stack-list dt i { display: block; height: 7px; background: var(--blue); flex: none; }
+.stack-list dd { margin: 0; font: 15px/1 var(--pix); color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .pg-spec { grid-template-columns: 1fr 1fr; gap: 22px 24px; }
+  .pg-spec > :last-child { grid-column: 1 / -1; }
+  .pg-spec > .strip { left: -14px; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .pg-word { height: 128px; }
+  .pg-hero .asterisk { font-size: 80px; right: -12px; top: -30px; }
+  .pg-spec { grid-template-columns: 1fr; padding-top: 22px; }
+  .pg-spec > .strip { display: none; }
+  .pg-stat .big { font-size: 50px; }
+  .xp-co { font-size: 22px; }
+  .xp-role { grid-template-columns: 44px 1fr; }
+  .xp-logo { width: 44px; height: 44px; }
+  .xp-older summary { padding-left: 56px; }
+  .xp-older summary::before { left: 40px; }
+}

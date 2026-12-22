@@ -20,16 +20,10 @@
 .cal td.post { font-weight: 800; text-decoration: underline; }
 .cal-f { margin: 6px 0 0; font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em; line-height: 1.35; }
 .cal-f a { color: inherit; font-weight: 700; }
-.spec-name { margin: 0; font: 800 34px/1 var(--ui); letter-spacing: -.02em; }
-.spec-name span { font-weight: 400; }
-.spec-title { margin: 12px 0 0; font: 800 26px/1.05 var(--ui); letter-spacing: -.01em; display: flex; gap: 10px; align-items: center; }
 .spec-stat { display: flex; gap: 10px; align-items: flex-start; margin-top: 22px; }
 .spec-stat .big { font: 500 46px/.9 var(--ui); letter-spacing: -.03em; }
 .spec-stat sup { font-size: 18px; }
 .spec-stat .cap { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; line-height: 1.35; padding-top: 4px; }
-.kv { margin: 14px 0 0; }
-.kv dt { font: 800 13px/1.2 var(--ui); text-transform: uppercase; margin-top: 10px; }
-.kv dd { margin: 2px 0 0; font-size: 11.5px; }
 .diamonds { position: relative; width: 34px; height: 34px; margin: 18px 0 0; }
 .diamonds i { position: absolute; width: 13px; height: 13px; transform: rotate(45deg); }
 .diamonds i:nth-child(1) { left: 10.5px; top: 0; background: var(--blue); }
@@ -92,8 +86,8 @@
 .url { flex: 1; background: var(--panel-2); border-radius: 9px; padding: 4px 10px 3px; font: 11px var(--body); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .news-body { height: 342px; overflow-y: auto; margin: 0 8px; padding: 6px 10px; border: 1px solid var(--line); font-size: 11.5px; line-height: 1.45; scrollbar-color: var(--tab) var(--panel-2); }
 .news-body h3 { margin: 4px 0 8px; font-size: 11.5px; }
-.n { margin: 0 0 10px; }
-.n .by { display: block; color: var(--ink-2); font-size: 10.5px; }
+.news-item { margin: 0 0 10px; }
+.news-item .by { display: block; color: var(--ink-2); font-size: 10.5px; }
 .news-body hr { border: 0; border-top: 1px dashed var(--ink-2); margin: 12px 0; width: 70%; }
 .friends { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); margin-top: 16px; padding: 6px 10px; font: 400 12.5px/1 var(--cond); text-transform: uppercase; }
 .friends select { font: 11px var(--body); width: 160px; background: var(--panel); color: var(--ink); border: 1px solid var(--ink-2); padding: 2px; }
