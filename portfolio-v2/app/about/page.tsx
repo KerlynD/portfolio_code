@@ -67,7 +67,10 @@ export default async function AboutPage() {
   const overrides = skillIconOverrides(cfg)
   const skillGroups = Object.entries(cfg.skills as Record<string, string[]>).map(([name, list]) => ({
     name,
-    skills: (list ?? []).map((s) => ({ name: s, icon: skillIcon(s, overrides) })),
+    skills: (list ?? []).map((s) => {
+      const { src, color } = skillIcon(s, overrides)
+      return { name: s, icon: src, color }
+    }),
   }))
   const allSkills = skillGroups.flatMap((g) => g.skills.map((s) => s.name))
 
