@@ -20,6 +20,8 @@ export type ConfigField = {
   label: string
   value: string
   multiline?: boolean
+  /** Starting height of a multiline field, in lines. */
+  rows?: number
 }
 
 /**
@@ -28,15 +30,18 @@ export type ConfigField = {
  * With `objectKey`, the fields are properties of that one config object instead,
  * saved over `base` so properties without a field are kept. A dotted key such as
  * `pages.home` edits a nested object; `base` is then the whole top-level object.
+ * `extra` keys are saved alongside the fields (e.g. clearing a retired key).
  */
 export default function ConfigFieldEditor({
   fields,
   objectKey,
   base = {},
+  extra = {},
 }: {
   fields: ConfigField[]
   objectKey?: string
   base?: Obj
+  extra?: Obj
 }) {
   const [vals, setVals] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((f) => [f.key, f.value])),
@@ -55,7 +60,7 @@ export default function ConfigFieldEditor({
     setErr(null)
     start(async () => {
       try {
-        await updateConfig(objectKey ? nest(objectKey, base, vals) : vals)
+        await updateConfig({ ...extra, ...(objectKey ? nest(objectKey, base, vals) : vals) })
         router.refresh()
         close()
       } catch {
@@ -70,7 +75,7 @@ export default function ConfigFieldEditor({
         <div className="field" key={f.key}>
           <label>{f.label}</label>
           {f.multiline ? (
-            <textarea value={vals[f.key]} onChange={(e) => set(f.key, e.target.value)} />
+            <textarea value={vals[f.key]} rows={f.rows} onChange={(e) => set(f.key, e.target.value)} />
           ) : (
             <input value={vals[f.key]} onChange={(e) => set(f.key, e.target.value)} />
           )}
