@@ -7,6 +7,7 @@ import ConfigFieldEditor from '@/components/edit/ConfigFieldEditor'
 import MonthCalendar from '@/components/cutup/MonthCalendar'
 import { companyOf, parseWin } from '@/lib/format'
 import { getSiteImages } from '@/lib/images'
+import BrandText from '@/components/cutup/BrandText'
 
 /** The spec sheet under the hero: name, profile facts, what's on now, and this month's calendar. */
 export default function HomeSpec({ cfg, posts, projects }: { cfg: SiteConfig; posts: Post[]; projects: ProjectView[] }) {
@@ -120,7 +121,9 @@ export default function HomeSpec({ cfg, posts, projects }: { cfg: SiteConfig; po
       >
         <div className="spec-c">
           <p className="charge">NOW</p>
-          <p className="charge-sub">{companyOf(cfg.currentRole)}</p>
+          <p className="charge-sub">
+            <BrandText text={companyOf(cfg.currentRole)} />
+          </p>
           <p className="kv2">
             <span className="dim">Reading</span>
             <br />
