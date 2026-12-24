@@ -43,7 +43,9 @@ export default async function AboutPage() {
   const { first } = nameParts(cfg.name)
   const now = companyOf(cfg.currentRole)
   const yy = cfg.graduationYear.slice(-2)
-  const aboutMore = (cfg as { aboutMore?: string }).aboutMore ?? ''
+  // One field. `aboutMore` (the old second-paragraph field) is folded in; a save writes
+  // the whole text to aboutDescription and blanks aboutMore.
+  const whoIAm = [cfg.aboutDescription, cfg.aboutMore].filter(Boolean).join('\n\n')
   const achievements = cfg.achievements as Record<string, string>[]
 
   // "Prev @": past roles, one per company, by short name.
@@ -156,17 +158,16 @@ export default async function AboutPage() {
               label="Who I am"
               editor={
                 <ConfigFieldEditor
-                  fields={[
-                    { key: 'aboutDescription', label: 'Who I am', value: cfg.aboutDescription, multiline: true },
-                    { key: 'aboutMore', label: 'Second paragraph', value: aboutMore, multiline: true },
-                  ]}
+                  fields={[{ key: 'aboutDescription', label: 'Who I am (a blank line starts a new paragraph)', value: whoIAm, multiline: true, rows: 14 }]}
+                  extra={{ aboutMore: '' }}
                 />
               }
             >
               <div className="ab-body">
                 <p className="h">Who I am</p>
-                <p>{cfg.aboutDescription}</p>
-                {aboutMore && <p>{aboutMore}</p>}
+                {whoIAm.split(/\n\s*\n/).map((t, i) => (
+                  <p key={i}>{t.trim()}</p>
+                ))}
               </div>
             </Editable>
 
