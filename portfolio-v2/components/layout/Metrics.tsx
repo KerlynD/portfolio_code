@@ -3,45 +3,36 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Masthead technical readout with REAL client-measured performance.
- * `load` and `ttfb` come from the Navigation Timing API for this page load.
- * `build` is the real git short-sha, `status` is real availability info.
+ * Real numbers for this page view: `load` and `ttfb` from the Navigation Timing API,
+ * plus the git short-sha the server was built from.
  */
-export default function Metrics({
-  topLine,
-  status = 'all green',
-  build,
-}: {
-  topLine: string
-  status?: string
-  build: string
-}) {
+export default function Metrics({ build }: { build?: string }) {
   const [perf, setPerf] = useState<{ load: number; ttfb: number } | null>(null)
 
   useEffect(() => {
     const measure = () => {
-      const nav = performance.getEntriesByType('navigation')[0] as
-        | PerformanceNavigationTiming
-        | undefined
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
       if (!nav) return
-      const load = Math.max(0, Math.round(nav.loadEventEnd || nav.domContentLoadedEventEnd || performance.now()))
-      const ttfb = Math.max(0, Math.round(nav.responseStart))
-      setPerf({ load, ttfb })
+      if (!nav.loadEventEnd) {
+        setTimeout(measure, 200)
+        return
+      }
+      setPerf({ load: Math.round(nav.loadEventEnd), ttfb: Math.max(0, Math.round(nav.responseStart)) })
     }
-    if (document.readyState === 'complete') measure()
+    if (document.readyState === 'complete') setTimeout(measure, 0)
     else {
-      window.addEventListener('load', measure, { once: true })
-      return () => window.removeEventListener('load', measure)
+      const onLoad = () => setTimeout(measure, 0)
+      window.addEventListener('load', onLoad, { once: true })
+      return () => window.removeEventListener('load', onLoad)
     }
   }, [])
 
   return (
-    <div className="mast-readout">
-      {topLine}
-      <br />
-      {perf ? `load ${perf.load}ms · ttfb ${perf.ttfb}ms` : 'load —ms · ttfb —ms'} · build {build}
-      <br />
-      status <span className="ok">✓ {status}</span>
-    </div>
+    <span className="mono metrics">
+      <span>
+        load {perf ? perf.load : '—'}ms · ttfb {perf ? perf.ttfb : '—'}ms
+      </span>
+      {build && <span>build {build}</span>}
+    </span>
   )
 }

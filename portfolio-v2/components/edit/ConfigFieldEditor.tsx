@@ -5,6 +5,16 @@ import { useRouter } from 'next/navigation'
 import { updateConfig } from '@/lib/actions/config'
 import { usePopoverClose } from './EditAffordance'
 
+type Obj = Record<string, unknown>
+
+/** `pages.home` + base + vals → { pages: { ...base, home: { ...base.home, ...vals } } } */
+function nest(objectKey: string, base: Obj, vals: Obj): Obj {
+  const [root, ...path] = objectKey.split('.')
+  const merge = (obj: Obj, keys: string[]): Obj =>
+    keys.length ? { ...obj, [keys[0]]: merge((obj[keys[0]] as Obj) ?? {}, keys.slice(1)) } : { ...obj, ...vals }
+  return { [root]: merge(base, path) }
+}
+
 export type ConfigField = {
   key: string
   label: string
@@ -15,8 +25,19 @@ export type ConfigField = {
 /**
  * Popover form for one or more scalar site-config keys. Saves via updateConfig
  * then refreshes the server tree in place — the panel updates without navigation.
+ * With `objectKey`, the fields are properties of that one config object instead,
+ * saved over `base` so properties without a field are kept. A dotted key such as
+ * `pages.home` edits a nested object; `base` is then the whole top-level object.
  */
-export default function ConfigFieldEditor({ fields }: { fields: ConfigField[] }) {
+export default function ConfigFieldEditor({
+  fields,
+  objectKey,
+  base = {},
+}: {
+  fields: ConfigField[]
+  objectKey?: string
+  base?: Obj
+}) {
   const [vals, setVals] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((f) => [f.key, f.value])),
   )
@@ -34,7 +55,7 @@ export default function ConfigFieldEditor({ fields }: { fields: ConfigField[] })
     setErr(null)
     start(async () => {
       try {
-        await updateConfig(vals)
+        await updateConfig(objectKey ? nest(objectKey, base, vals) : vals)
         router.refresh()
         close()
       } catch {

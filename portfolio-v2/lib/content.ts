@@ -7,6 +7,8 @@ import experiencesJson from '@/data/experiences.json'
 import projectsJson from '@/data/projects.json'
 import communitiesJson from '@/data/communities.json'
 import siteConfigJson from '@/data/siteConfig.json'
+import { parsePeriod } from './period'
+import { today } from './dates'
 
 export type SiteConfig = typeof siteConfigJson
 
@@ -31,6 +33,29 @@ export const DEFAULT_NOW_SLOT: NowSlot = {
 export function getNowSlot(cfg: SiteConfig): NowSlot {
   const slots = (cfg as unknown as { slots?: { now?: Partial<NowSlot> } }).slots
   return { ...DEFAULT_NOW_SLOT, ...(slots?.now ?? {}) }
+}
+
+/** Copy on the black footer plate. `micro` may wrap words in **…** to bold them. */
+export type PlateConfig = SiteConfig['plate']
+
+export function getPlate(cfg: SiteConfig): PlateConfig {
+  return { ...siteConfigJson.plate, ...(cfg.plate ?? {}) }
+}
+
+/** Ticker items: live ones from the profile fields, then the editable `ticker` list. */
+export function getTickerItems(cfg: SiteConfig): string[] {
+  const live = [
+    cfg.currentRole && `now :: ${cfg.currentRole}`,
+    cfg.statusMessage,
+    cfg.currentlyReading && `reading :: ${cfg.currentlyReading}`,
+  ]
+  const extra = Array.isArray(cfg.ticker) ? cfg.ticker : []
+  return [...live, ...extra].map((s) => String(s ?? '').trim()).filter(Boolean)
+}
+
+/** The location without emoji, for one-line labels. */
+export function plainLocation(cfg: SiteConfig): string {
+  return cfg.location.replace(/[^\x00-\x7F]/g, '').trim()
 }
 
 // The JSON fallbacks are applied outside these reads, so a DB failure is never cached.
@@ -83,6 +108,27 @@ export type ExperienceView = {
   highlights: string[]
   responsibilities: string[]
   current: boolean
+  /** Short company name; `company` when not set. */
+  shortName: string
+  /** YYYY-MM, from the columns or else read from `period`. */
+  start: string | null
+  end: string | null
+  /** next = starts after this month; now = current or this month is inside it. */
+  status: 'now' | 'next' | 'past'
+}
+
+type RoleTimes = Pick<ExperienceView, 'shortName' | 'start' | 'end' | 'status'>
+
+/** Fill in short name, months and status for one role. */
+function roleTimes(
+  e: { company: string; period: string; current: boolean; startMonth?: string | null; endMonth?: string | null; shortName?: string | null },
+  nowMonth: string,
+): RoleTimes {
+  const parsed = parsePeriod(e.period)
+  const start = e.startMonth || parsed.start
+  const end = e.endMonth || (e.startMonth ? null : parsed.end)
+  const status = start && start > nowMonth ? 'next' : e.current || (start && start <= nowMonth && (!end || end >= nowMonth)) ? 'now' : 'past'
+  return { shortName: e.shortName?.trim() || e.company, start, end, status }
 }
 
 /** Roles at one company (a promotion adds a role), newest first. */
@@ -120,6 +166,8 @@ export type ProjectView = {
 }
 
 export const getExperiences = cache(async (): Promise<ExperienceView[]> => {
+  const { y, m } = today()
+  const nowMonth = `${y}-${String(m).padStart(2, '0')}`
   try {
     const rows = await readExperiences()
     if (rows.length) {
@@ -137,6 +185,7 @@ export const getExperiences = cache(async (): Promise<ExperienceView[]> => {
         highlights: e.highlights,
         responsibilities: e.responsibilities,
         current: e.current,
+        ...roleTimes(e, nowMonth),
       }))
     }
   } catch (e) {
@@ -156,6 +205,7 @@ export const getExperiences = cache(async (): Promise<ExperienceView[]> => {
     highlights: (e.highlights as string[]) ?? [],
     responsibilities: (e.responsibilities as string[]) ?? [],
     current: e.id === 'google',
+    ...roleTimes({ company: e.company as string, period: (e.period as string) ?? '', current: e.id === 'google' }, nowMonth),
   }))
 })
 
@@ -219,3 +269,35 @@ export const getProjects = cache(async (): Promise<ProjectView[]> => {
     hackathon: (p.hackathon as string) ?? null,
   }))
 })
+
+/** Settings for the art inside the big word on Home (the image itself is `images.heroArt`). */
+export type HeroConfig = SiteConfig['hero']
+export const HERO_DEFAULTS: HeroConfig = siteConfigJson.hero
+
+export function getHero(cfg: SiteConfig): HeroConfig {
+  const h = { ...HERO_DEFAULTS, ...(cfg.hero ?? {}) }
+  const num = (v: unknown, d: number, lo: number, hi: number) => {
+    const n = Number(v)
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d
+  }
+  return {
+    word: String(h.word || HERO_DEFAULTS.word).toUpperCase().slice(0, 12),
+    focusX: num(h.focusX, HERO_DEFAULTS.focusX, 0, 1),
+    focusY: num(h.focusY, HERO_DEFAULTS.focusY, 0, 1),
+    zoom: num(h.zoom, HERO_DEFAULTS.zoom, 0.3, 4),
+    tone: num(h.tone, HERO_DEFAULTS.tone, -0.4, 0.4),
+    cool: /^#[0-9a-f]{6}$/i.test(h.cool) ? h.cool : HERO_DEFAULTS.cool,
+    warm: /^#[0-9a-f]{6}$/i.test(h.warm) ? h.warm : HERO_DEFAULTS.warm,
+    halo: h.halo !== false,
+  }
+}
+
+/** Copy for each page's header (stencil word, title, subtitle, a short note). */
+export type PageKey = keyof SiteConfig['pages']
+export type PageCopy = { word?: string; title: string; subtitle: string; note: string }
+
+export function getPageCopy(cfg: SiteConfig, key: PageKey): PageCopy {
+  const defaults = siteConfigJson.pages[key] as PageCopy
+  const set = ((cfg.pages ?? {}) as Record<string, Partial<PageCopy>>)[key] ?? {}
+  return { ...defaults, ...set }
+}

@@ -2,16 +2,19 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import SiteFooter from '@/components/layout/SiteFooter'
+import TopBar from '@/components/layout/TopBar'
+import FooterPlate from '@/components/layout/FooterPlate'
+import Rule from '@/components/cutup/Rule'
+import Stencil from '@/components/cutup/Stencil'
+import LostLinks from '@/components/lost/LostLinks'
+import { SITE_IMAGE_DEFAULTS } from '@/lib/images'
+import siteConfig from '@/data/siteConfig.json'
+import { siteLinks } from '@/lib/links'
+import { shortName } from '@/lib/site'
 
-// SiteHeader is an async server component, so this page carries a static stand-in.
-const NAV = [
-  { label: 'Home', href: '/' },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Writing', href: '/writing' },
-  { label: 'About', href: '/about' },
-]
+// The header and footer read the DB on the server, which may be what just failed,
+// so this page draws them from the bundled defaults.
+const NAME = shortName(siteConfig.name)
 
 export default function ErrorPage({
   error,
@@ -26,53 +29,50 @@ export default function ErrorPage({
 
   return (
     <div className="shell">
-      <header className="masthead plain">
-        <div className="mast-ghost">
-          ERR<br />500
+      <TopBar name={NAME} />
+
+      <section className="pg-hero" id="main">
+        <h1 className="sr-only">Something broke</h1>
+        <Stencil word="500" art={{ kind: 'mascot', src: SITE_IMAGE_DEFAULTS.mascot }} className="pg-word lost-word" />
+        <span className="asterisk" aria-hidden="true">
+          &lowast;
+        </span>
+      </section>
+      <section className="pg-spec lost-spec">
+        <div className="strip" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
         </div>
-        <div className="mast-readout">error :: 500</div>
-        <div className="mast-brand">
-          <div className="mast-title">
-            Angel <b>Difo</b>
+        <div>
+          <p className="spec-name">
+            This page tripped over <span>//</span>
+          </p>
+          <p className="lost-copy">
+            Something went wrong on my end while loading it. Give it another go, or head back to the front page.
+          </p>
+          <div className="lost-actions">
+            <button type="button" className="tab" onClick={reset}>
+              Try again
+            </button>
+            <Link className="tab" href="/">
+              Back to the start
+            </Link>
           </div>
-          <div className="mast-sub">Software Engineer / Notes &amp; Reviews</div>
+          {error.digest && <p className="lost-ref">ref {error.digest}</p>}
         </div>
-      </header>
+      </section>
+      <Rule />
+      <LostLinks />
 
-      <nav className="primary">
-        {NAV.map((item) => (
-          <Link key={item.href} href={item.href} className="tab">
-            <span>{item.label}</span>
-          </Link>
-        ))}
-      </nav>
-
-      <main className="lost">
-        <section className="panel">
-          <div className="ph">
-            <span className="title big">Something broke</span>
-            <span className="arch mono">ERR 500</span>
-          </div>
-          <div className="lost-hero">
-            <div className="lost-big" aria-hidden="true">500</div>
-            <div className="copy">
-              <h1>This page tripped over.</h1>
-              <p>
-                Something went wrong on my end while loading it. Give it another go, or head back
-                to the front page.
-              </p>
-              <div className="lost-actions">
-                <button type="button" className="lost-btn" onClick={reset}>Try again</button>
-                <Link href="/">Back to the start »</Link>
-              </div>
-              {error.digest && <div className="lost-ref">ref {error.digest}</div>}
-            </div>
-            <div className="lost-tape" aria-hidden="true" />
-          </div>
-        </section>
-      </main>
-
-      <SiteFooter page="error" />
+      <FooterPlate
+        status={siteConfig.statusMessage}
+        plate={siteConfig.plate}
+        links={siteLinks(siteConfig.links)}
+        name={NAME}
+        location={siteConfig.location.replace(/[^\x00-\x7F]/g, '').trim()}
+      />
     </div>
   )
 }

@@ -181,7 +181,7 @@ export default function MarkdownField({
           placeholder="Write in markdown. Paste or drop images right in."
           spellCheck
         />
-        <div className="md-preview article-body" aria-label="Preview">
+        <div className="md-preview article" aria-label="Preview">
           {value.trim() ? (
             <div dangerouslySetInnerHTML={{ __html: html }} />
           ) : (

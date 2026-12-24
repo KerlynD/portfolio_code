@@ -1,105 +1,43 @@
-import SiteHeader from "@/components/layout/SiteHeader";
-import SiteFooter from "@/components/layout/SiteFooter";
-import { getBuildSha } from "@/lib/build";
-import {
-  getExperiences,
-  getSiteConfig,
-  groupExperiences,
-  type ExperienceView,
-} from "@/lib/content";
-import { getAllExperiences } from "@/lib/db/queries";
-import { isAdmin } from "@/lib/session";
-import Editable from "@/components/edit/Editable";
-import ConfigFieldEditor from "@/components/edit/ConfigFieldEditor";
-import {
-  NewExperienceButton,
-  ExperienceControls,
-  AddRoleButton,
-} from "@/components/edit/ExperienceEdit";
-import type { Experience } from "@/lib/db/schema";
+import SiteHeader from '@/components/layout/SiteHeader'
+import SiteFooter from '@/components/layout/SiteFooter'
+import Rule from '@/components/cutup/Rule'
+import PageHead from '@/components/cutup/PageHead'
+import XpTabs from '@/components/experience/XpTabs'
+import RoleRow, { RoleTag } from '@/components/experience/RoleRow'
+import Timeline from '@/components/experience/Timeline'
+import StackTally from '@/components/experience/StackTally'
+import Editable from '@/components/edit/Editable'
+import ConfigFieldEditor from '@/components/edit/ConfigFieldEditor'
+import { NewExperienceButton, AddRoleButton } from '@/components/edit/ExperienceEdit'
+import { getExperiences, getSiteConfig, groupExperiences, type ExperienceView } from '@/lib/content'
+import { getAllExperiences } from '@/lib/db/queries'
+import { isAdmin } from '@/lib/session'
+import type { Experience } from '@/lib/db/schema'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
-export const metadata = { title: "Experience" };
+export const metadata = { title: 'Experience' }
 
-/** One role: logo + title block, responsibilities, tags. `hideRole` when an accordion bar already shows the title. */
-function RoleBody({
-  e,
-  eager,
-  hideRole = false,
-}: {
-  e: ExperienceView;
-  eager: boolean;
-  hideRole?: boolean;
-}) {
-  return (
-    <>
-      <div className="expmeta">
-        <div
-          className="logo"
-          style={e.logoBackground ? { background: e.logoBackground } : undefined}
-        >
-          {e.logo ? (
-            <img
-              src={e.logo}
-              alt={e.company}
-              loading={eager ? undefined : "lazy"}
-            />
-          ) : (
-            e.logoFallback
-          )}
-        </div>
-        <div>
-          {!hideRole && (
-            <div className="role">
-              {e.role}
-              {e.current && <span className="current-badge">Current</span>}
-            </div>
-          )}
-          <div className="team">{e.team}</div>
-          <div className="desc">{e.description}</div>
-        </div>
-      </div>
-
-      {e.responsibilities.length > 0 && (
-        <ul className="resp">
-          {e.responsibilities.map((r, i) => (
-            <li key={i}>{r}</li>
-          ))}
-        </ul>
-      )}
-
-      <div className="taglist">
-        {e.tags.map((t) => (
-          <span className="chip" key={t}>
-            {t}
-          </span>
-        ))}
-        {e.highlights.map((h) => (
-          <span className="hl" key={h}>
-            {h}
-          </span>
-        ))}
-      </div>
-    </>
-  );
-}
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const year = (e?: ExperienceView) => e?.start?.slice(0, 4) ?? ''
 
 export default async function ExperiencePage() {
-  const [siteConfig, items, admin] = await Promise.all([
-    getSiteConfig(),
-    getExperiences(),
-    isAdmin(),
-  ]);
-  const groups = groupExperiences(items);
-  const companies = groups.length;
+  const [cfg, roles, admin] = await Promise.all([getSiteConfig(), getExperiences(), isAdmin()])
+  const groups = groupExperiences(roles)
+  const anchorOf = new Map(groups.flatMap((g) => g.roles.map((r) => [r.id, slug(g.roles[0].shortName)] as const)))
+  const anchor = (r: ExperienceView) => anchorOf.get(r.id) ?? slug(r.shortName)
+  // The newest role that has started (an upcoming one doesn't count yet).
+  const latest = [...roles].filter((r) => r.start && r.status !== 'next').sort((a, b) => (a.start! > b.start! ? -1 : 1))[0] ?? roles.find((r) => r.status !== 'next')
+  const oldest = [...roles].filter((r) => r.start).sort((a, b) => (a.start! < b.start! ? -1 : 1))[0] ?? roles[roles.length - 1]
+  const now = roles.find((r) => r.status === 'now')
+  const next = roles.find((r) => r.status === 'next')
+  const domains = (cfg as { domains?: string }).domains ?? ''
 
-  // For admins, pull the editable DB rows (keyed by extId) so inline controls
-  // have the numeric id / full record the forms need.
-  const rowByExtId = new Map<string, Experience>();
+  // Admin-only DB rows (keyed by extId) so the inline controls have full records.
+  const rowByExtId = new Map<string, Experience>()
   if (admin) {
     try {
-      for (const row of await getAllExperiences()) rowByExtId.set(row.extId, row);
+      for (const row of await getAllExperiences()) rowByExtId.set(row.extId, row)
     } catch {
       /* DB unavailable — controls simply won't render */
     }
@@ -107,186 +45,144 @@ export default async function ExperiencePage() {
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="experience"
-        ghost={["THE", "LOG"]}
-        readoutTop={`history :: ${items.length} roles`}
-        ticker={items
-          .slice(0, 4)
-          .map((e) => `${e.company} — ${e.team.split("|")[0].trim()}`)}
-        build={getBuildSha()}
-      />
-
-      <div className="grid main-side">
-        {/* MAIN */}
-        <div className="col">
-          <div className="feedbar">
-            <span className="lead">The Job Log - Where I've Worked</span>
-            <span className="drop">{items.length}</span>
-            roles across cloud infrastructure, observability, fintech and
-            biomedical data. Newest first. Each entry lists what I actually
-            shipped in each.
-            {"  "}
-            <NewExperienceButton />
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <SiteHeader active="experience" />
+      <PageHead
+        cfg={cfg}
+        page="experience"
+        idx="02"
+        art={{ kind: 'ledger', text: groups.map((g) => g.roles[0].shortName.toUpperCase()).join(' · ') }}
+        extra={<NewExperienceButton />}
+        stat={
+          <div className="pg-stat">
+            <span className="big">{roles.length}</span>
+            <span className="cap">
+              {roles.length === 1 ? 'role' : 'roles'}
+              <br />
+              {groups.length} {groups.length === 1 ? 'company' : 'companies'}
+              {year(oldest) && (
+                <>
+                  <br />
+                  since {year(oldest)}
+                </>
+              )}
+            </span>
           </div>
-
-          {groups.map((g, gi) => {
-            const newest = g.roles[0];
-            const eager = gi < 2;
-            return (
-              <section className="panel" key={g.key}>
-                <div className="ph">
-                  <span className="title big">{g.company}</span>
-                  <span className="arch mono">{newest.period}</span>
-                </div>
-                <div className="pb">
-                  {g.roles.length === 1 ? (
-                    <>
-                      <ExperienceControls item={rowByExtId.get(newest.id)} addRole />
-                      <RoleBody e={newest} eager={eager} />
-                    </>
-                  ) : (
-                    <>
-                      <div className="edit-controls">
-                        <AddRoleButton from={rowByExtId.get(newest.id)} />
-                      </div>
-                      {/* Exclusive accordion: native <details name>, no JS. Newest role starts open. */}
-                      {g.roles.map((e, ri) => (
-                        <details
-                          className="role-acc"
-                          name={`roles-${g.key}`}
-                          open={ri === 0}
-                          key={e.id}
-                        >
-                          <summary>
-                            <span className="ra-title">
-                              {e.role}
-                              {e.current && (
-                                <span className="current-badge">Current</span>
-                              )}
-                            </span>
-                            <span className="ra-period">{e.period}</span>
-                          </summary>
-                          <div className="ra-body">
-                            <ExperienceControls item={rowByExtId.get(e.id)} />
-                            <RoleBody e={e} eager={eager} hideRole />
-                          </div>
-                        </details>
-                      ))}
-                    </>
-                  )}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        {/* SIDEBAR */}
-        <aside className="col">
-          <section className="panel">
-            <div className="ph">
-              <span className="title">Timeline</span>
-              <span className="arch">{groups.length}</span>
-            </div>
-            <div className="pb" style={{ padding: "10px 12px 14px" }}>
-              <div className="tl-wrap">
-                {groups.map((g) => (
-                  <div className="tl" key={g.key}>
-                    <div className="co">{g.company}</div>
-                    {g.roles.length === 1 ? (
-                      <div className="yr">{g.roles[0].period}</div>
-                    ) : (
-                      g.roles.map((e) => (
-                        <div className="tl-role" key={e.id}>
-                          <span className="rl">{e.role}</span>
-                          <span className="yr">{e.period}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="ph">
-              <span className="title">Stats</span>
-            </div>
-            <div className="pb" style={{ padding: "10px 12px 14px" }}>
-              <p className="statline">
-                {String(items.length).padStart(2, "0")} &nbsp;roles
-                <br />
-                {String(companies).padStart(2, "0")} &nbsp;companies
-                <br />
-                04 &nbsp;years shipping
-              </p>
-            </div>
-          </section>
-
+        }
+        side={
           <Editable
-            label="Currently"
+            label="Profile"
             editor={
               <ConfigFieldEditor
                 fields={[
-                  { key: "currentRole", label: "Now (role)", value: siteConfig.currentRole },
-                  { key: "statusMessage", label: "Seeking / status", value: siteConfig.statusMessage },
+                  { key: 'focus', label: 'Focus', value: cfg.focus },
+                  { key: 'domains', label: 'Domains', value: domains },
                 ]}
               />
             }
           >
-            <section className="panel">
-              <div className="ph">
-                <span className="title">Currently</span>
-              </div>
-              <div className="pb nowbox" style={{ padding: "10px 12px 14px" }}>
-                <div className="np">
-                  <span className="nk">Now</span>
-                  <br />
-                  {siteConfig.currentRole}
-                </div>
-                <div className="np">
-                  <span className="nk">Seeking</span>
-                  <br />
-                  {siteConfig.statusMessage}
-                </div>
-              </div>
-            </section>
+            <div>
+              <span className="tag mono">PROFILE</span>
+              <dl className="kv">
+                <dt>Focus</dt>
+                <dd>{cfg.focus}</dd>
+                {domains && (
+                  <>
+                    <dt>Domains</dt>
+                    <dd>{domains}</dd>
+                  </>
+                )}
+                {latest && (
+                  <>
+                    <dt>Latest role</dt>
+                    <dd>
+                      {latest.shortName}
+                      {year(latest) && `, ${year(latest)}`}
+                    </dd>
+                  </>
+                )}
+              </dl>
+            </div>
           </Editable>
+        }
+      />
+      <Rule />
 
-          <section className="panel">
-            <div className="ph">
-              <span className="title">Find Me</span>
+      <section className="two" id="main">
+        <div>
+          {groups.map((g, gi) => {
+            const [newest, ...older] = g.roles
+            const first = g.roles[g.roles.length - 1]
+            return (
+              <article className="xp" id={slug(newest.shortName)} data-view="shipped" key={g.key}>
+                <div className="xp-top">
+                  <XpTabs label={newest.shortName} />
+                  <h2 className="xp-co">
+                    {newest.shortName}
+                    <small>{g.roles.length > 1 ? `${g.roles.length} roles · ${first.period} → ${newest.period}` : newest.period}</small>
+                  </h2>
+                </div>
+                <RoleRow e={newest} row={rowByExtId.get(newest.id)} eager={gi < 2} />
+                {older.map((e) => (
+                  <details className="xp-older" key={e.id}>
+                    <summary>
+                      <span className="xp-h">{e.role}</span>
+                      <RoleTag e={e} />
+                    </summary>
+                    <RoleRow e={e} row={rowByExtId.get(e.id)} eager={false} hideTitle />
+                  </details>
+                ))}
+                <AddRoleButton from={rowByExtId.get(newest.id)} />
+              </article>
+            )
+          })}
+          {groups.length === 0 && <div className="xp">Nothing here yet.</div>}
+        </div>
+
+        <aside className="side">
+          {(now || next) && (
+            <div className="sticky note">
+              <p className="cal-h">{now && next ? 'Now & next' : now ? 'Now' : 'Next'}</p>
+              {now && (
+                <p>
+                  <b>NOW</b> · {now.shortName}
+                  <br />
+                  {now.role}
+                  {now.team && `, ${now.team.split('|')[0].trim()}`}
+                  <br />
+                  <i>{now.period}</i>
+                </p>
+              )}
+              {now && next && <div className="sep" />}
+              {next && (
+                <p>
+                  <b>NEXT</b> · {next.shortName}
+                  <br />
+                  {next.role}
+                  {next.team && `, ${next.team.split('|')[0].trim()}`}
+                  <br />
+                  <i>{next.period}</i>
+                </p>
+              )}
             </div>
-            <div className="pb elsewhere" style={{ padding: "10px 12px 14px" }}>
-              <a
-                href={siteConfig.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub
-              </a>
-              <a
-                href={siteConfig.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                LinkedIn
-              </a>
-              <a
-                href={siteConfig.links.resume}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Résumé
-              </a>
-              <a href={siteConfig.links.email}>Email</a>
-            </div>
-          </section>
+          )}
+          <div className="box">
+            <p className="box-h">
+              Timeline <span className="n">{roles.length}</span>
+            </p>
+            <Timeline roles={roles} anchor={anchor} />
+          </div>
+          <div className="box">
+            <p className="box-h">Stack, by how often it shipped</p>
+            <StackTally roles={roles} />
+          </div>
         </aside>
-      </div>
+      </section>
+      <Rule />
 
-      <SiteFooter page="experience" />
+      <SiteFooter />
     </div>
-  );
+  )
 }

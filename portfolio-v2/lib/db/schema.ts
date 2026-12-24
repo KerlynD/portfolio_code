@@ -25,6 +25,12 @@ export const experiences = sqliteTable('experiences', {
   role: text('role').notNull(),
   team: text('team').notNull().default(''),
   period: text('period').notNull().default(''),
+  /** YYYY-MM; null = read from `period`. */
+  startMonth: text('start_month'),
+  /** YYYY-MM; null = open-ended or read from `period`. */
+  endMonth: text('end_month'),
+  /** Short name for tight spots (timeline, "Prev @"); null = `company`. */
+  shortName: text('short_name'),
   description: text('description').notNull().default(''),
   logo: text('logo'),
   logoFallback: text('logo_fallback').notNull().default(''),

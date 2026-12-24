@@ -7,7 +7,7 @@ import ImageField from './ImageField'
 import type { Experience } from '@/lib/db/schema'
 
 /** Company fields copied from an existing role when adding a promotion ("+ Role"). */
-export type RolePreset = Pick<Experience, 'company' | 'logo' | 'logoFallback' | 'logoBackground' | 'sort'>
+export type RolePreset = Pick<Experience, 'company' | 'shortName' | 'logo' | 'logoFallback' | 'logoBackground' | 'sort'>
 
 export default function ExperienceForm({
   item,
@@ -62,8 +62,8 @@ export default function ExperienceForm({
           <input name="company" defaultValue={base?.company} required />
         </div>
         <div className="field">
-          <label>Slug / ext-id (optional)</label>
-          <input name="extId" defaultValue={item?.extId} placeholder="auto from company" />
+          <label>Short name (optional)</label>
+          <input name="shortName" defaultValue={base?.shortName ?? ''} placeholder="for the timeline, e.g. CUIMC" />
         </div>
       </div>
 
@@ -80,14 +80,30 @@ export default function ExperienceForm({
 
       <div className="row2">
         <div className="field">
-          <label>Period</label>
+          <label>Period (as shown)</label>
           <input name="period" defaultValue={item?.period} placeholder="May – Aug 2026" />
+        </div>
+        <div className="field">
+          <label>Slug / ext-id (optional)</label>
+          <input name="extId" defaultValue={item?.extId} placeholder="auto from company" />
+        </div>
+      </div>
+
+      <div className="row3">
+        <div className="field">
+          <label>Start month</label>
+          <input name="startMonth" type="month" defaultValue={item?.startMonth ?? ''} />
+        </div>
+        <div className="field">
+          <label>End month (blank = ongoing)</label>
+          <input name="endMonth" type="month" defaultValue={item?.endMonth ?? ''} />
         </div>
         <div className="field">
           <label>Sort (lower = higher up)</label>
           <input name="sort" type="number" defaultValue={item?.sort ?? (preset ? preset.sort - 1 : 0)} />
         </div>
       </div>
+      <p className="hint">Months place the role on the timeline and mark it NOW or NEXT. Left blank, they&apos;re read from Period.</p>
 
       <div className="field">
         <label>Description</label>

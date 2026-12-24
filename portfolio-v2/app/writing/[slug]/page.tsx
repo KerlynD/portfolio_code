@@ -3,13 +3,18 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
-import { getBuildSha } from '@/lib/build'
 import { getSiteConfig } from '@/lib/content'
+import Rule from '@/components/cutup/Rule'
+import DitherImg from '@/components/cutup/DitherImg'
+import PostToc, { type TocItem } from '@/components/writing/PostToc'
+import { dotDate } from '@/lib/dates'
+import { DITHER_PAIRS, nameParts, stars } from '@/lib/format'
+import { letter } from '@/lib/posts'
 import { getPostBySlug, getPublishedPosts, getEmojis } from '@/lib/db/queries'
 import { toEmojiMap, stripEmoji } from '@/lib/emoji'
 import RichTitle from '@/components/RichTitle'
 import { isAdmin } from '@/lib/session'
-import { renderMarkdown, formatDate, readingMinutes } from '@/lib/markdown'
+import { renderMarkdown, readingMinutes } from '@/lib/markdown'
 import { headingExtension, type Heading } from '@/lib/headings'
 import { codeExtension } from '@/lib/highlight'
 import PostEditButton from '@/components/edit/PostEditButton'
@@ -41,145 +46,128 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [siteConfig, post, published, emojiRows] = await Promise.all([
-    getSiteConfig(),
-    getPostBySlug(slug),
-    getPublishedPosts(),
-    getEmojis(),
-  ])
+  const [cfg, post, published, emojiRows] = await Promise.all([getSiteConfig(), getPostBySlug(slug), getPublishedPosts(), getEmojis()])
   if (!post) notFound()
   // Drafts are viewable by admins (for on-site preview) but hidden from the public.
   if (!post.published && !(await isAdmin())) notFound()
 
-  const others = published.filter((p) => p.slug !== slug).slice(0, 5)
   // Newest first, so the older neighbour is the next index. Drafts aren't in the list (at = -1).
   const at = published.findIndex((p) => p.id === post.id)
   const older = at < 0 ? undefined : published[at + 1]
   const newer = at < 0 ? undefined : published[at - 1]
   const emojis = toEmojiMap(emojiRows)
+  const plain = stripEmoji(post.title, emojis)
+  const mins = readingMinutes(post.body)
+  const { first } = nameParts(cfg.name)
+  const pair = DITHER_PAIRS[Math.max(0, at) % DITHER_PAIRS.length]
+
   const outline: Heading[] = []
   const html = renderMarkdown(post.body, emojis, [headingExtension(outline), codeExtension()])
-  const showToc = outline.length >= 3
+  // Top-level headings are numbered 01, 02…; the level below gets a dash.
   const minDepth = Math.min(...outline.map((h) => h.depth))
-  const tocList = (
-    <ul className="toc-list">
-      {outline.map((h) => (
-        <li key={h.id} className={`lvl${h.depth - minDepth}`}>
-          <a href={`#${h.id}`}>
-            <RichTitle text={h.text} emojis={emojis} />
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
+  let n = 0
+  const toc: TocItem[] = outline
+    .filter((h) => h.depth <= minDepth + 1)
+    .map((h) => {
+      const top = h.depth === minDepth
+      if (top) n++
+      return { id: h.id, level: top ? 2 : 3, n: top ? String(n).padStart(2, '0') : '–', label: <RichTitle text={h.text} emojis={emojis} /> }
+    })
+  const showToc = toc.length >= 3
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="writing"
-        ghost={['NOTES', '& REVIEWS']}
-        readoutTop={`writing :: ${post.kind.toLowerCase()}`}
-        ticker={[stripEmoji(post.title, emojis), `${post.kind} · ${formatDate(post.postDate)}`, 'more at /writing']}
-        build={getBuildSha()}
-      />
+      <a className="skip" href="#post">
+        Skip to the post
+      </a>
+      <SiteHeader active="writing" />
 
-      <div className="grid main-side">
-        <main className="col">
-          <div className="feedbar">
-            <Link href="/writing">« back to writing</Link>
-            <PostEditButton post={post} />
+      <header className="post-head">
+        <div className="wr-img">
+          <DitherImg src={post.cover} text={plain} dark={pair[0]} light={pair[1]} eager />
+        </div>
+        <div className="wr-txt">
+          <div className="feat-top">
+            <span className="tabs">
+              <Link className="tab" href="/writing">
+                « Writing
+              </Link>
+              {older && (
+                <Link className="tab" href={`/writing/${older.slug}`}>
+                  Older
+                </Link>
+              )}
+              {newer && (
+                <Link className="tab" href={`/writing/${newer.slug}`}>
+                  Newer
+                </Link>
+              )}
+              {!post.published && <span className="tab draft">Draft</span>}
+            </span>
+            <span>
+              {at >= 0 && <span className="wr-letter">{letter(at)}.</span>} <span className="feat-kind">{post.kind}</span>
+            </span>
           </div>
+          <p className="feat-sub">{[post.category, dotDate(post.postDate), `${mins} min read`, stars(post.rating)].filter(Boolean).join(' · ')}</p>
+          <h1 className={plain.length > 28 ? 'long' : undefined}>
+            <RichTitle text={post.title} emojis={emojis} />
+          </h1>
+          <PostEditButton post={post} />
+        </div>
+      </header>
 
-          <article className="panel">
-            <div className="ph">
-              <span className="title">{post.kind}</span>
-              <span className="arch mono">{formatDate(post.postDate)}</span>
-            </div>
-            <div className="pb">
-              <h1 className="article-title">
-                <RichTitle text={post.title} emojis={emojis} />
-              </h1>
-              <div className="article-meta">
-                {post.category}
-                {post.rating ? ` · ${'★'.repeat(post.rating)}` : ''}
-                {` · ${readingMinutes(post.body)} min read`}
-              </div>
-              {post.cover && <img className="article-cover" src={post.cover} alt="" />}
-              {showToc && (
-                <details className="toc-inline">
-                  <summary>Contents</summary>
-                  {tocList}
-                </details>
-              )}
-              <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
-              <CopyCode />
-            </div>
-          </article>
-
-          {(older || newer) && (
-            <nav className="post-nav" aria-label="More posts">
-              {older ? (
-                <Link className="older" href={`/writing/${older.slug}`}>
-                  <span className="dir">« older</span>
-                  <RichTitle text={older.title} emojis={emojis} />
-                </Link>
-              ) : (
-                <span />
-              )}
-              {newer ? (
-                <Link className="newer" href={`/writing/${newer.slug}`}>
-                  <span className="dir">newer »</span>
-                  <RichTitle text={newer.title} emojis={emojis} />
-                </Link>
-              ) : (
-                <span />
-              )}
+      <div className={`post-wrap${showToc ? '' : ' no-toc'}`}>
+        <aside className="toc">
+          {showToc && (
+            <nav aria-label="Contents">
+              <p className="box-h">Contents</p>
+              <PostToc items={toc} />
             </nav>
           )}
-        </main>
-
-        <aside className="col">
-          {showToc && (
-            <div className="toc-side">
-              <nav className="panel" aria-label="Contents">
-                <div className="ph"><span className="title">Contents</span></div>
-                <div className="pb">{tocList}</div>
-              </nav>
-            </div>
-          )}
-
-          <section className="panel">
-            <div className="ph"><span className="title">More Writing</span></div>
-            <div className="pb" style={{ padding: '8px 12px 14px' }}>
-              {others.length === 0 && (
-                <div style={{ fontSize: 11, color: 'var(--ink-faint)' }}>—</div>
-              )}
-              {others.map((p) => (
-                <div className="plink" key={p.id}>
-                  <Link href={`/writing/${p.slug}`}>
-                    <RichTitle text={p.title} emojis={emojis} />
-                  </Link>
-                  <span className="d">
-                    {p.kind} · {formatDate(p.postDate)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="ph"><span className="title">Find Me</span></div>
-            <div className="pb elsewhere">
-              <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href={siteConfig.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a href={siteConfig.links.resume} target="_blank" rel="noopener noreferrer">Résumé</a>
-              <a href={siteConfig.links.email}>Email</a>
-            </div>
-          </section>
+          <div className="sticky note">
+            <p className="cal-h">Posted</p>
+            <p>
+              <b>{dotDate(post.postDate)}</b>
+              <br />
+              {[post.category, `${mins} min read`].filter(Boolean).join(' · ').toLowerCase()}
+              <br />
+              by {first}
+            </p>
+          </div>
         </aside>
+        <article className="article" id="post">
+          <div dangerouslySetInnerHTML={{ __html: html }} />
+          <CopyCode />
+        </article>
       </div>
 
-      <SiteFooter page="writing" />
+      {(older || newer) && (
+        <nav className="post-nav" aria-label="More posts">
+          {older ? (
+            <Link href={`/writing/${older.slug}`}>
+              <span className="d">« older</span>
+              <span className="t">
+                <RichTitle text={older.title} emojis={emojis} />
+              </span>
+            </Link>
+          ) : (
+            <span className="empty">this is the first one</span>
+          )}
+          {newer ? (
+            <Link className="r" href={`/writing/${newer.slug}`}>
+              <span className="d">newer »</span>
+              <span className="t">
+                <RichTitle text={newer.title} emojis={emojis} />
+              </span>
+            </Link>
+          ) : (
+            <span className="empty">newest one so far</span>
+          )}
+        </nav>
+      )}
+      <Rule />
+
+      <SiteFooter />
     </div>
   )
 }

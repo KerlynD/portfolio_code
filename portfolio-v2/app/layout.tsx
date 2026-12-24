@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Oswald, VT323 } from 'next/font/google'
+import { Archivo, Courier_Prime, Oswald, Unbounded, VT323 } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { getSiteConfig } from '@/lib/content'
 import { getSiteImages } from '@/lib/images'
@@ -8,11 +8,18 @@ import { getSiteUrl, shortName } from '@/lib/site'
 import EditProvider from '@/components/edit/EditProvider'
 import EditToolbar from '@/components/edit/EditToolbar'
 import './globals.css'
+import './cutup.css'
+import './home.css'
+import './pages.css'
 import './edit.css'
 
-// Self-hosted at build time; globals.css reads these through --display and --mono.
+// Self-hosted at build time; cutup.css reads these through --wide, --ui, --cond, --type and --pix.
+const unbounded = Unbounded({ subsets: ['latin'], weight: '900', variable: '--font-unbounded', display: 'swap' })
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' })
 const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald', display: 'swap' })
+const courier = Courier_Prime({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-courier', display: 'swap' })
 const vt323 = VT323({ subsets: ['latin'], weight: '400', variable: '--font-vt323', display: 'swap' })
+const fontVars = [unbounded, archivo, oswald, courier, vt323].map((f) => f.variable).join(' ')
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteConfig = await getSiteConfig()
@@ -39,7 +46,7 @@ export default async function RootLayout({
   const [admin, siteConfig] = await Promise.all([isAdmin(), getSiteConfig()])
   const images = getSiteImages(siteConfig)
   return (
-    <html lang="en" className={`${oswald.variable} ${vt323.variable}`}>
+    <html lang="en" className={fontVars}>
       <head>
         <link rel="icon" href={images.favicon} />
       </head>

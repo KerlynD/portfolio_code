@@ -100,7 +100,12 @@ AUTH_SECRET=portfolio-cli-local-only DATABASE_URL=file:local.db npm run dev
 
 ## Design system
 
-The look is retro, early-2000s: dense 3-column layout, boxed and chamfered panels, earthy olive/rust palette on cream. Tokens are in `app/globals.css` (`--olive`, `--rust`, `--panel`, `--ink`…; fonts Verdana / Oswald / VT323). Reuse the tokens rather than new hex values. Admin styles are in `app/admin/admin.css`. Check the result at mobile width too.
+The look is the "Cut-Up Portal": a grey page with white boxes, tiny grey tab buttons, condensed caps titles, dark bars with registration marks, and big stretched stencil words with halftone art inside them. Cobalt, orange and sticky yellow are the colours. It's day only; there's no dark theme.
+- Tokens are in `app/cutup.css`: `--page`, `--panel`, `--panel-2`, `--ink`, `--ink-2`, `--bar`, `--plate`, `--tab`, `--blue`, `--blue-ink`, `--peach`, `--orange`, `--sticky`, `--red` (errors), `--link`, `--line`. Reuse them rather than new hex values. Canvas code can't read CSS variables, so `lib/cutup/` holds hex copies.
+- Fonts come from `next/font` in `app/layout.tsx`, through `--wide` (Unbounded 900, stencil words), `--ui` (Archivo with the width axis), `--cond` (Oswald), `--type` (Courier Prime) and `--pix` (VT323). Body text is Verdana.
+- Chrome shared by every page: `SiteHeader` (top bar + ticker), `SiteFooter` (the black plate with real load/TTFB/build metrics) and `components/cutup/` (`Stencil`, `DitherImg`, `Rule`). Canvas helpers live in `lib/cutup/`. Only same-site and Vercel Blob images are read back from a canvas (Blob sends `Access-Control-Allow-Origin: *`); anything else stays a plain image.
+- Never reintroduce: a guestbook, chat bubbles, Spanish, marker/handwritten text, progress bars or countdowns, typewriter strips, "(n.)" dictionary lines, a day/night toggle, or a halftone About photo.
+- Page bodies are in `app/home.css` and `app/pages.css`; `app/globals.css` only holds the reset. Edit chrome, admin forms and the login page are in `app/edit.css`. Check the result at a true 390px width too.
 
 ## Conventions
 
