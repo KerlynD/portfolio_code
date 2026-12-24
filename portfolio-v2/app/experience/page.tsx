@@ -26,6 +26,8 @@ export default async function ExperiencePage() {
   const groups = groupExperiences(roles)
   const anchorOf = new Map(groups.flatMap((g) => g.roles.map((r) => [r.id, slug(g.roles[0].shortName)] as const)))
   const anchor = (r: ExperienceView) => anchorOf.get(r.id) ?? slug(r.shortName)
+  // The newest role that has started (an upcoming one doesn't count yet).
+  const latest = [...roles].filter((r) => r.start && r.status !== 'next').sort((a, b) => (a.start! > b.start! ? -1 : 1))[0] ?? roles.find((r) => r.status !== 'next')
   const oldest = [...roles].filter((r) => r.start).sort((a, b) => (a.start! < b.start! ? -1 : 1))[0] ?? roles[roles.length - 1]
   const now = roles.find((r) => r.status === 'now')
   const next = roles.find((r) => r.status === 'next')
@@ -92,12 +94,12 @@ export default async function ExperiencePage() {
                     <dd>{domains}</dd>
                   </>
                 )}
-                {oldest && (
+                {latest && (
                   <>
-                    <dt>First role</dt>
+                    <dt>Latest role</dt>
                     <dd>
-                      {oldest.shortName}
-                      {year(oldest) && `, ${year(oldest)}`}
+                      {latest.shortName}
+                      {year(latest) && `, ${year(latest)}`}
                     </dd>
                   </>
                 )}

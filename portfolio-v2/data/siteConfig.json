@@ -11,6 +11,7 @@
   "statusMessage": "flow state",
   "bio": "CS student at CUNY Queens College. Interning at Google working on the Data Corruption Monitoring Team. Learning about backend systems, distributed infrastructure, and developer tooling.",
   "aboutDescription": "CS major at CUNY Queens College (class of '27). I'm a board member at Code For All with over 2k members and build projects to scratch my own itches. When I'm not coding I'm usually playing league of legends.",
+  "aboutMore": "As much as I love my work, I'm still learning who I am, and I want to keep learning and growing.",
   "aboutTagline": "to live intensely is a privelege",
   "currentlyReading": "Kingdom by Yasuhisa Hara",
   "onTheShelf": "The Infinity Machine by Sebastian Mallaby",
@@ -28,28 +29,38 @@
     "databases": ["PostgreSQL", "MongoDB", "SQLite", "Snowflake"],
     "tools": ["Git", "CI/CD", "Datadog"]
   },
+  "skillIcons": {},
   "achievements": [
     {
       "title": "Head of Newsletter & Workshop Developer",
       "organization": "Queens College Code for All Club",
       "description": "Contributing to tech journalism and community engagement initiatives. Writing articles about emerging technologies and industry trends for the college community.",
-      "icon": "/assets/achievements/codeforall.jpg"
+      "icon": "/assets/achievements/codeforall.jpg",
+      "mark": "CFA"
     },
     {
       "title": "Computer Science Senior",
       "organization": "Queens College, CUNY",
       "description": "Specializing in software development. Active in computer science news and projects.",
-      "icon": "graduation"
+      "icon": "graduation",
+      "mark": "'27"
     },
     {
       "title": "Hackathon Winner",
       "organization": "Multiple Competitions",
       "description": "Contributed to hackathon-winning projects, demonstrating innovation and teamwork in high-pressure development environments.",
-      "icon": "trophy"
+      "icon": "trophy",
+      "mark": "WIN"
     }
   ],
   "slots": {
-    "now": { "source": "latestRole", "title": "", "subtitle": "", "body": "", "image": "" }
+    "now": {
+      "source": "latestRole",
+      "title": "",
+      "subtitle": "",
+      "body": "",
+      "image": ""
+    }
   },
   "plate": {
     "heading": "Proceed With Curiosity",
@@ -57,7 +68,10 @@
     "type": "BACKEND",
     "element": "Element · Go"
   },
-  "ticker": ["board member :: Code For All (1,800+ members)", "2x hackathon winner"],
+  "ticker": [
+    "board member :: Code For All (1,800+ members)",
+    "2x hackathon winner"
+  ],
   "hero": {
     "word": "ANGEL",
     "focusX": 0.47,
