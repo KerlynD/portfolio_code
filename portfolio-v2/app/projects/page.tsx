@@ -1,7 +1,6 @@
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ProjectsBoard from "@/components/projects/ProjectsBoard";
-import { getBuildSha } from "@/lib/build";
 import { getProjects, getSiteConfig } from "@/lib/content";
 import { getAllProjects } from "@/lib/db/queries";
 import { isAdmin } from "@/lib/session";
@@ -31,24 +30,11 @@ export default async function ProjectsPage() {
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="projects"
-        ghost={["PROJ", "ECTS"]}
-        readoutTop={`repos :: ${projects.length} shipped`}
-        ticker={
-          projects.length
-            ? [
-                `${projects.length} projects shipped`,
-                ...wins.map((p) => `${p.name} — ${p.hackathon}`),
-              ]
-            : ["no projects yet"]
-        }
-        build={getBuildSha()}
-      />
+      <SiteHeader active="projects" />
 
       <ProjectsBoard projects={projects} links={siteConfig.links} editRows={editRows} />
 
-      <SiteFooter page="projects" />
+      <SiteFooter />
     </div>
   );
 }

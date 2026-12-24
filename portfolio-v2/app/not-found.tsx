@@ -2,19 +2,13 @@ import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
 import LostCards from '@/components/lost/LostCards'
 import LostPath from '@/components/lost/LostPath'
-import { getBuildSha } from '@/lib/build'
 
 export const metadata = { title: 'Not Found' }
 
 export default function NotFound() {
   return (
     <div className="shell">
-      <SiteHeader
-        ghost={['NOT', 'FOUND']}
-        readoutTop="error :: 404"
-        ticker={['404 · not found', 'try /writing']}
-        build={getBuildSha()}
-      />
+      <SiteHeader />
 
       <main className="lost">
         <section className="panel">
@@ -38,7 +32,7 @@ export default function NotFound() {
         <LostCards />
       </main>
 
-      <SiteFooter page="404" />
+      <SiteFooter />
     </div>
   )
 }

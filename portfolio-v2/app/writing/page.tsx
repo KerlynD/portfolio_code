@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
-import { getBuildSha } from '@/lib/build'
 import { getSiteConfig } from '@/lib/content'
 import { getPublishedPosts, getAllPosts, getEmojis } from '@/lib/db/queries'
 import { toEmojiMap, stripEmoji } from '@/lib/emoji'
@@ -36,17 +35,7 @@ export default async function WritingPage() {
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="writing"
-        ghost={['NOTES', '& REVIEWS']}
-        readoutTop={`writing :: ${feed.length} posts`}
-        ticker={
-          feed.length
-            ? feed.slice(0, 4).map((p) => `${p.kind} — ${stripEmoji(p.title, emojis)}`)
-            : ['nothing published yet', 'check back soon']
-        }
-        build={getBuildSha()}
-      />
+      <SiteHeader active="writing" />
 
       <div className="grid main-side">
         <main className="col">
@@ -134,7 +123,7 @@ export default async function WritingPage() {
         </aside>
       </div>
 
-      <SiteFooter page="writing" />
+      <SiteFooter />
     </div>
   )
 }

@@ -15,8 +15,18 @@ export type ConfigField = {
 /**
  * Popover form for one or more scalar site-config keys. Saves via updateConfig
  * then refreshes the server tree in place — the panel updates without navigation.
+ * With `objectKey`, the fields are properties of that one config object instead,
+ * saved over `base` so properties without a field are kept.
  */
-export default function ConfigFieldEditor({ fields }: { fields: ConfigField[] }) {
+export default function ConfigFieldEditor({
+  fields,
+  objectKey,
+  base = {},
+}: {
+  fields: ConfigField[]
+  objectKey?: string
+  base?: Record<string, unknown>
+}) {
   const [vals, setVals] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((f) => [f.key, f.value])),
   )
@@ -34,7 +44,7 @@ export default function ConfigFieldEditor({ fields }: { fields: ConfigField[] })
     setErr(null)
     start(async () => {
       try {
-        await updateConfig(vals)
+        await updateConfig(objectKey ? { [objectKey]: { ...base, ...vals } } : vals)
         router.refresh()
         close()
       } catch {

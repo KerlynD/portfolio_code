@@ -1,6 +1,5 @@
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import { getBuildSha } from "@/lib/build";
 import {
   getExperiences,
   getSiteConfig,
@@ -107,15 +106,7 @@ export default async function ExperiencePage() {
 
   return (
     <div className="shell">
-      <SiteHeader
-        active="experience"
-        ghost={["THE", "LOG"]}
-        readoutTop={`history :: ${items.length} roles`}
-        ticker={items
-          .slice(0, 4)
-          .map((e) => `${e.company} — ${e.team.split("|")[0].trim()}`)}
-        build={getBuildSha()}
-      />
+      <SiteHeader active="experience" />
 
       <div className="grid main-side">
         {/* MAIN */}
@@ -286,7 +277,7 @@ export default async function ExperiencePage() {
         </aside>
       </div>
 
-      <SiteFooter page="experience" />
+      <SiteFooter />
     </div>
   );
 }

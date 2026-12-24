@@ -33,6 +33,29 @@ export function getNowSlot(cfg: SiteConfig): NowSlot {
   return { ...DEFAULT_NOW_SLOT, ...(slots?.now ?? {}) }
 }
 
+/** Copy on the black footer plate. `micro` may wrap words in **…** to bold them. */
+export type PlateConfig = SiteConfig['plate']
+
+export function getPlate(cfg: SiteConfig): PlateConfig {
+  return { ...siteConfigJson.plate, ...(cfg.plate ?? {}) }
+}
+
+/** Ticker items: live ones from the profile fields, then the editable `ticker` list. */
+export function getTickerItems(cfg: SiteConfig): string[] {
+  const live = [
+    cfg.currentRole && `now :: ${cfg.currentRole}`,
+    cfg.statusMessage,
+    cfg.currentlyReading && `reading :: ${cfg.currentlyReading}`,
+  ]
+  const extra = Array.isArray(cfg.ticker) ? cfg.ticker : []
+  return [...live, ...extra].map((s) => String(s ?? '').trim()).filter(Boolean)
+}
+
+/** The location without emoji, for one-line labels. */
+export function plainLocation(cfg: SiteConfig): string {
+  return cfg.location.replace(/[^\x00-\x7F]/g, '').trim()
+}
+
 // The JSON fallbacks are applied outside these reads, so a DB failure is never cached.
 const readConfig = cachedRead('config', () => db.select().from(config))
 const readExperiences = cachedRead('experiences', () =>

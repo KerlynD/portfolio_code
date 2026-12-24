@@ -2,16 +2,15 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import SiteFooter from '@/components/layout/SiteFooter'
+import TopBar from '@/components/layout/TopBar'
+import FooterPlate from '@/components/layout/FooterPlate'
+import siteConfig from '@/data/siteConfig.json'
+import { siteLinks } from '@/lib/links'
+import { shortName } from '@/lib/site'
 
-// SiteHeader is an async server component, so this page carries a static stand-in.
-const NAV = [
-  { label: 'Home', href: '/' },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Writing', href: '/writing' },
-  { label: 'About', href: '/about' },
-]
+// The header and footer read the DB on the server, which may be what just failed,
+// so this page draws them from the bundled defaults.
+const NAME = shortName(siteConfig.name)
 
 export default function ErrorPage({
   error,
@@ -26,26 +25,7 @@ export default function ErrorPage({
 
   return (
     <div className="shell">
-      <header className="masthead plain">
-        <div className="mast-ghost">
-          ERR<br />500
-        </div>
-        <div className="mast-readout">error :: 500</div>
-        <div className="mast-brand">
-          <div className="mast-title">
-            Angel <b>Difo</b>
-          </div>
-          <div className="mast-sub">Software Engineer / Notes &amp; Reviews</div>
-        </div>
-      </header>
-
-      <nav className="primary">
-        {NAV.map((item) => (
-          <Link key={item.href} href={item.href} className="tab">
-            <span>{item.label}</span>
-          </Link>
-        ))}
-      </nav>
+      <TopBar name={NAME} />
 
       <main className="lost">
         <section className="panel">
@@ -72,7 +52,13 @@ export default function ErrorPage({
         </section>
       </main>
 
-      <SiteFooter page="error" />
+      <FooterPlate
+        status={siteConfig.statusMessage}
+        plate={siteConfig.plate}
+        links={siteLinks(siteConfig.links)}
+        name={NAME}
+        location={siteConfig.location.replace(/[^\x00-\x7F]/g, '').trim()}
+      />
     </div>
   )
 }
