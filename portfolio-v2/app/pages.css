@@ -54,17 +54,6 @@
 .xp > .edit-mini { margin-top: 10px; }
 
 /* timeline + stack */
-.tl-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--ui); }
-.tl-svg .yr { font: 15px var(--pix); fill: var(--ink-2); }
-.tl-svg .grid { stroke: var(--line); stroke-width: 1; }
-.tl-svg .now { stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.tl-svg .now-t { font: 700 9px var(--ui); fill: var(--orange); letter-spacing: .06em; }
-.tl-svg .bar { fill: var(--blue); }
-.tl-svg .bar.hot { fill: var(--orange); }
-.tl-svg .bar.next { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 2; }
-.tl-svg .lbl { font: 600 10px var(--ui); fill: var(--ink); }
-.tl-svg .sub { font: 9.5px var(--type); fill: var(--ink-2); }
-.tl-svg a:hover .lbl { fill: var(--blue); text-decoration: underline; }
 .stack-list { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 0; font-size: 11.5px; }
 .stack-list > div { display: contents; }
 .stack-list dt { display: flex; align-items: center; gap: 8px; }
@@ -136,7 +125,16 @@
 .wins { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 .pj-empty { grid-column: 1 / -1; background: var(--panel); padding: 30px; text-align: center; font: 13px var(--type); margin: 0; }
 .pj-foot { display: grid; grid-template-columns: 1.28fr 1fr; gap: 18px; margin-bottom: 22px; }
-.pj-foot .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.pj-foot .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.repo-home { display: block; margin: 2px 0 6px; font: 800 19px/1.1 var(--ui); text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.repo-home:hover { color: var(--blue); }
+.repos { list-style: none; margin: 0; padding: 0; }
+.repos a { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; border-top: 1px dotted var(--line); color: var(--ink); text-decoration: none; }
+.repo-name { font: 400 14px/1.1 var(--cond); text-transform: uppercase; white-space: nowrap; }
+.repo-dots { flex: 1; min-width: 12px; border-bottom: 1px dotted var(--ink-2); transform: translateY(-3px); }
+.repo-path { font: 11px var(--type); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.repo-path::after { content: ' \2197'; }
+.repos a:hover .repo-name, .repos a:hover .repo-path { color: var(--blue); }
 @media (max-width: 900px) { .pj-foot { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
   .pj-grid { grid-template-columns: 1fr; }
@@ -284,10 +282,9 @@
 
 .comm-full { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 8px 0; border-top: 1px dotted var(--line); }
 .box-h + .comm-full { border-top: 0; }
-.comm-full img, .comm-full .ic { width: 54px; height: 54px; object-fit: cover; background: #fff; filter: grayscale(1); }
+.comm-full img, .comm-full .ic { width: 54px; height: 54px; object-fit: contain; background: #fff; border: 1px solid var(--ink); }
 .comm-full .ic { display: grid; place-items: center; background: var(--ink-2); color: #fff; font: 800 16px/1 var(--ui); }
-.comm-full:hover img { filter: none; }
-.comm-full b { display: block; font: 700 22px/.95 'Times New Roman', Georgia, serif; text-transform: uppercase; letter-spacing: -.02em; }
+.comm-full b { display: block; font: 800 17px/1.1 var(--ui); text-transform: uppercase; letter-spacing: .01em; }
 .comm-full p { margin: 4px 0 0; font-size: 11.5px; }
 
 .inv-wrap { position: relative; }
@@ -326,8 +323,8 @@
 .stk .mk { position: absolute; right: 10px; top: 10px; font: 700 10px/1 var(--ui); color: var(--panel); background: var(--ink); padding: 4px 6px 3px; letter-spacing: .06em; }
 .stk:nth-child(3n+2) .mk { color: var(--sticky); }
 .stk h3 { margin: 0; font: 800 14px/1.2 var(--ui); padding-right: 54px; }
-.stk .org { margin: 3px 0 8px; font: 11px var(--type); opacity: .75; display: flex; align-items: center; gap: 6px; }
-.stk .org img { width: 18px; height: 18px; object-fit: cover; filter: grayscale(1); }
+.stk .org { margin: 3px 0 8px; font: 11px var(--type); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.stk .org img { width: 22px; height: 22px; object-fit: contain; background: #fff; }
 .stk p { margin: 0; font-size: 11px; line-height: 1.5; }
 
 @media (max-width: 900px) {

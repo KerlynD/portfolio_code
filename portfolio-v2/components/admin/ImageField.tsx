@@ -2,10 +2,12 @@
 
 import { useState, type ChangeEvent } from 'react'
 import { isImageSrc } from '@/lib/images'
+import KeepOriginal from './KeepOriginal'
 
 /**
  * A URL text input you can also upload into (Vercel Blob). Value submits under `name`.
- * Pass `value` + `onChange` to control it from a parent instead.
+ * Pass `value` + `onChange` to control it from a parent instead. `speckle` marks an
+ * image the site dithers, and adds the "show the original" checkbox.
  */
 export default function ImageField({
   name,
@@ -14,6 +16,7 @@ export default function ImageField({
   value,
   onChange,
   placeholder = '/assets/… or https://…',
+  speckle = false,
 }: {
   name?: string
   label: string
@@ -21,6 +24,7 @@ export default function ImageField({
   value?: string
   onChange?: (url: string) => void
   placeholder?: string
+  speckle?: boolean
 }) {
   const [inner, setInner] = useState(defaultValue ?? '')
   const [busy, setBusy] = useState(false)
@@ -62,6 +66,7 @@ export default function ImageField({
       <input type="file" accept="image/*" onChange={onFile} />
       {busy && <span className="hint">Uploading…</span>}
       {isImageSrc(url) && <img className="admin-cover" src={url} alt="" />}
+      {speckle && <KeepOriginal src={url} />}
     </div>
   )
 }

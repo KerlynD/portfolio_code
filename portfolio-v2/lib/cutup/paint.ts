@@ -62,6 +62,9 @@ export function meanLuminance(img: CanvasImageSource): number {
   const c = document.createElement('canvas')
   c.width = c.height = 24
   const g = c.getContext('2d', { willReadFrequently: true })!
+  // White under transparent pixels, as dither() paints them; otherwise they count as black.
+  g.fillStyle = '#ffffff'
+  g.fillRect(0, 0, 24, 24)
   g.drawImage(img, 0, 0, 24, 24)
   const d = g.getImageData(0, 0, 24, 24).data
   let s = 0

@@ -29,7 +29,7 @@ export default function ErrorPage({
 
   return (
     <div className="shell">
-      <TopBar name={NAME} />
+      <TopBar name={NAME} icon={SITE_IMAGE_DEFAULTS.favicon} />
 
       <section className="pg-hero" id="main">
         <h1 className="sr-only">Something broke</h1>

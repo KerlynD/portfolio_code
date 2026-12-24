@@ -6,7 +6,7 @@ import { getSiteImages, isImageSrc } from '@/lib/images'
 import { getAllCommunities } from '@/lib/db/queries'
 import { isAdmin } from '@/lib/session'
 import { dateTag } from '@/lib/dates'
-import { companyOf, nameParts } from '@/lib/format'
+import { companyOf, initials, nameParts } from '@/lib/format'
 import { linkFields, siteLinks, type LinkKey } from '@/lib/links'
 import { skillIcon, skillIconOverrides } from '@/lib/skills'
 import Editable from '@/components/edit/Editable'
@@ -34,14 +34,6 @@ const LOOKS: Record<LinkKey, [string, string]> = {
   email: ['grn', '@'],
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
 
 export default async function AboutPage() {
   const [cfg, communities, roles, admin] = await Promise.all([getSiteConfig(), getCommunities(), getExperiences(), isAdmin()])

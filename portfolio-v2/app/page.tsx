@@ -26,7 +26,7 @@ import { getSiteImages } from '@/lib/images'
 import { siteLinks } from '@/lib/links'
 import { getSiteUrl } from '@/lib/site'
 import { dotDate } from '@/lib/dates'
-import { DITHER_PAIRS, nameParts, stars } from '@/lib/format'
+import { DITHER_PAIRS, initials, nameParts, stars } from '@/lib/format'
 import type { Community } from '@/lib/db/schema'
 
 export const dynamic = 'force-dynamic'
@@ -194,18 +194,28 @@ export default async function Home() {
           <p className="box-h">
             {first} is a member of <NewCommunityButton className="edit-mini" />
           </p>
-          {communities.map((c) => (
-            <div className="comm-row" key={c.id}>
-              <Link className="comm" href="/about">
-                {c.icon && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.icon} alt="" loading="lazy" />
-                )}
-                <b>{c.name}</b>
-              </Link>
-              <CommunityControls item={communityByExtId.get(c.id)} />
-            </div>
-          ))}
+          <div className="comm-list">
+            {communities.map((c, i) => (
+              <div className="comm-row" key={c.id}>
+                <Link className="comm" href="/about">
+                  <span className="comm-ic">
+                    {c.icon ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.icon} alt="" loading="lazy" />
+                    ) : (
+                      initials(c.name)
+                    )}
+                  </span>
+                  <span className="comm-t">
+                    <span className="comm-no">No. {String(i + 1).padStart(2, '0')}</span>
+                    <b>{c.name}</b>
+                    {c.description && <small>{c.description}</small>}
+                  </span>
+                </Link>
+                <CommunityControls item={communityByExtId.get(c.id)} />
+              </div>
+            ))}
+          </div>
         </div>
         <div className="box">
           <p className="box-h">Previously shipped at</p>

@@ -55,6 +55,11 @@ a { color: var(--link); }
 .logo rect { fill: var(--blue); }
 .logo path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
 .logo .halo { fill: none; stroke: var(--sticky); stroke-width: 1.8; }
+.logo-icon { position: relative; display: block; width: 40px; height: 40px; border: 2px solid var(--blue); background: #fff; }
+.logo-icon .dither { width: 100%; height: 100%; background: #fff; }
+.logo-icon .dither img { object-fit: contain; }
+.logo .logo-halo { position: absolute; left: 7px; top: -11px; width: 26px; height: 9px; overflow: visible; }
+.logo .logo-halo ellipse { fill: none; stroke: var(--orange); stroke-width: 1.8; }
 .menu { display: flex; gap: 30px; flex: 1; font: 13px var(--ui); letter-spacing: .02em; }
 .menu a { color: var(--ink); text-decoration: none; text-transform: uppercase; }
 .menu a[aria-current] { font-weight: 800; font-style: italic; }
@@ -130,6 +135,8 @@ a { color: var(--link); }
 .dither canvas { image-rendering: pixelated; opacity: 0; }
 .dither.drawn canvas { opacity: 1; }
 .dither.drawn img { visibility: hidden; }
+.dither.plain img { filter: none; }
+.dither.plain canvas { display: none; }
 
 /* ---------- footer plate ---------- */
 .plate { display: flex; align-items: stretch; color: #f1f0ea; margin-top: 30px; }

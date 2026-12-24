@@ -279,3 +279,7 @@
 .skill-icon-row .field input:not([type=file]) { flex: 1; min-width: 160px; }
 .skill-icon-row .field input[type=file] { font-size: 11px; max-width: 200px; }
 .skill-icon-row .admin-cover { display: none; }
+
+/* "show the original" under image fields */
+.keep-original { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; cursor: pointer; }
+.keep-original .hint { margin-left: auto; }

@@ -4,7 +4,6 @@ import Rule from '@/components/cutup/Rule'
 import PageHead from '@/components/cutup/PageHead'
 import XpTabs from '@/components/experience/XpTabs'
 import RoleRow, { RoleTag } from '@/components/experience/RoleRow'
-import Timeline from '@/components/experience/Timeline'
 import StackTally from '@/components/experience/StackTally'
 import Editable from '@/components/edit/Editable'
 import ConfigFieldEditor from '@/components/edit/ConfigFieldEditor'
@@ -24,8 +23,6 @@ const year = (e?: ExperienceView) => e?.start?.slice(0, 4) ?? ''
 export default async function ExperiencePage() {
   const [cfg, roles, admin] = await Promise.all([getSiteConfig(), getExperiences(), isAdmin()])
   const groups = groupExperiences(roles)
-  const anchorOf = new Map(groups.flatMap((g) => g.roles.map((r) => [r.id, slug(g.roles[0].shortName)] as const)))
-  const anchor = (r: ExperienceView) => anchorOf.get(r.id) ?? slug(r.shortName)
   // The newest role that has started (an upcoming one doesn't count yet).
   const latest = [...roles].filter((r) => r.start && r.status !== 'next').sort((a, b) => (a.start! > b.start! ? -1 : 1))[0] ?? roles.find((r) => r.status !== 'next')
   const oldest = [...roles].filter((r) => r.start).sort((a, b) => (a.start! < b.start! ? -1 : 1))[0] ?? roles[roles.length - 1]
@@ -168,12 +165,6 @@ export default async function ExperiencePage() {
               )}
             </div>
           )}
-          <div className="box">
-            <p className="box-h">
-              Timeline <span className="n">{roles.length}</span>
-            </p>
-            <Timeline roles={roles} anchor={anchor} />
-          </div>
           <div className="box">
             <p className="box-h">Stack, by how often it shipped</p>
             <StackTally roles={roles} />

@@ -7,6 +7,7 @@ import { isAdmin } from '@/lib/session'
 import { getSiteUrl, shortName } from '@/lib/site'
 import EditProvider from '@/components/edit/EditProvider'
 import EditToolbar from '@/components/edit/EditToolbar'
+import { PlainImagesProvider } from '@/components/cutup/PlainImages'
 import './globals.css'
 import './cutup.css'
 import './home.css'
@@ -45,20 +46,24 @@ export default async function RootLayout({
 }) {
   const [admin, siteConfig] = await Promise.all([isAdmin(), getSiteConfig()])
   const images = getSiteImages(siteConfig)
+  const rawPlain: unknown = siteConfig.plainImages
+  const plainImages = Array.isArray(rawPlain) ? rawPlain.filter((s): s is string => typeof s === 'string') : []
   return (
     <html lang="en" className={fontVars}>
       <head>
         <link rel="icon" href={images.favicon} />
       </head>
       <body>
-        {admin ? (
-          <EditProvider>
-            {children}
-            <EditToolbar images={images} />
-          </EditProvider>
-        ) : (
-          children
-        )}
+        <PlainImagesProvider list={plainImages}>
+          {admin ? (
+            <EditProvider>
+              {children}
+              <EditToolbar images={images} />
+            </EditProvider>
+          ) : (
+            children
+          )}
+        </PlainImagesProvider>
         <Analytics />
       </body>
     </html>
