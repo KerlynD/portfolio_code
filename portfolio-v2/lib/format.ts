@@ -26,3 +26,13 @@ export const DITHER_PAIRS: [string, string][] = [
 ]
 
 export const stars = (n: number | null | undefined) => (n ? '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n)) : '')
+
+/** The tech filter on Projects: a label and which tags count for it. */
+export const TECH_GROUPS: { label: string; match: (t: string) => boolean }[] = [
+  { label: 'Go', match: (t) => /^go(lang)?$/i.test(t) },
+  { label: 'Python', match: (t) => /python/i.test(t) },
+  { label: 'TypeScript', match: (t) => /typescript/i.test(t) },
+  { label: 'React / Node', match: (t) => /react|node/i.test(t) },
+  { label: 'AWS / Cloud', match: (t) => /aws|cloud/i.test(t) },
+  { label: 'Datadog', match: (t) => /datadog/i.test(t) },
+]
