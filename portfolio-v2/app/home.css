@@ -24,13 +24,8 @@
 .spec-stat .big { font: 500 46px/.9 var(--ui); letter-spacing: -.03em; }
 .spec-stat sup { font-size: 18px; }
 .spec-stat .cap { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; line-height: 1.35; padding-top: 4px; }
-.diamonds { position: relative; width: 34px; height: 34px; margin: 18px 0 0; }
-.diamonds i { position: absolute; width: 13px; height: 13px; transform: rotate(45deg); }
-.diamonds i:nth-child(1) { left: 10.5px; top: 0; background: var(--blue); }
-.diamonds i:nth-child(2) { left: 0; top: 10.5px; background: var(--blue); }
-.diamonds i:nth-child(3) { left: 21px; top: 10.5px; background: var(--orange); }
-.diamonds i:nth-child(4) { left: 10.5px; top: 21px; background: var(--orange); opacity: .7; }
-.wip { margin: 14px 0 0; font-size: 11.5px; }
+.wip-art { display: block; width: 84px; height: 84px; object-fit: contain; margin: 12px 0 2px -4px; }
+.wip { margin: 4px 0 0; font-size: 11.5px; }
 .wip b { font-size: 13px; }
 .spec-c { text-align: right; }
 .spec-c::before { content: ''; display: block; height: 3px; background: var(--ink); margin: 6px 0 12px 30%; }

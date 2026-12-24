@@ -6,6 +6,7 @@ import Editable from '@/components/edit/Editable'
 import ConfigFieldEditor from '@/components/edit/ConfigFieldEditor'
 import MonthCalendar from '@/components/cutup/MonthCalendar'
 import { companyOf, parseWin } from '@/lib/format'
+import { getSiteImages } from '@/lib/images'
 
 /** The spec sheet under the hero: name, profile facts, what's on now, and this month's calendar. */
 export default function HomeSpec({ cfg, posts, projects }: { cfg: SiteConfig; posts: Post[]; projects: ProjectView[] }) {
@@ -94,12 +95,8 @@ export default function HomeSpec({ cfg, posts, projects }: { cfg: SiteConfig; po
             <dt>Based</dt>
             <dd>{location}</dd>
           </dl>
-          <div className="diamonds" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="wip-art" src={getSiteImages(cfg).wip} alt="" loading="lazy" />
           <p className="wip">
             <b>Work In Progress</b>
             <br />
