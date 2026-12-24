@@ -31,6 +31,7 @@
 .spec-c::before { content: ''; display: block; height: 3px; background: var(--ink); margin: 6px 0 12px 30%; }
 .charge { margin: 0; font: 900 34px/1 var(--ui); font-stretch: 110%; letter-spacing: -.02em; }
 .charge-sub { margin: 4px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.brand-google { font-weight: 700; }
 .kv2 { margin: 14px 0 0; font-size: 12px; line-height: 1.35; }
 .kv2 .dim { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
 .victory { font-size: 11px; }
