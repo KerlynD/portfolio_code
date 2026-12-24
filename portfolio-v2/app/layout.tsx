@@ -9,6 +9,7 @@ import EditProvider from '@/components/edit/EditProvider'
 import EditToolbar from '@/components/edit/EditToolbar'
 import './globals.css'
 import './cutup.css'
+import './home.css'
 import './edit.css'
 
 // Self-hosted at build time; cutup.css reads these through --wide, --ui, --cond, --type and --pix.

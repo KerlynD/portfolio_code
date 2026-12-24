@@ -242,3 +242,35 @@ export const getProjects = cache(async (): Promise<ProjectView[]> => {
     hackathon: (p.hackathon as string) ?? null,
   }))
 })
+
+/** Settings for the art inside the big word on Home (the image itself is `images.heroArt`). */
+export type HeroConfig = SiteConfig['hero']
+export const HERO_DEFAULTS: HeroConfig = siteConfigJson.hero
+
+export function getHero(cfg: SiteConfig): HeroConfig {
+  const h = { ...HERO_DEFAULTS, ...(cfg.hero ?? {}) }
+  const num = (v: unknown, d: number, lo: number, hi: number) => {
+    const n = Number(v)
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d
+  }
+  return {
+    word: String(h.word || HERO_DEFAULTS.word).toUpperCase().slice(0, 12),
+    focusX: num(h.focusX, HERO_DEFAULTS.focusX, 0, 1),
+    focusY: num(h.focusY, HERO_DEFAULTS.focusY, 0, 1),
+    zoom: num(h.zoom, HERO_DEFAULTS.zoom, 0.3, 4),
+    tone: num(h.tone, HERO_DEFAULTS.tone, -0.4, 0.4),
+    cool: /^#[0-9a-f]{6}$/i.test(h.cool) ? h.cool : HERO_DEFAULTS.cool,
+    warm: /^#[0-9a-f]{6}$/i.test(h.warm) ? h.warm : HERO_DEFAULTS.warm,
+    halo: h.halo !== false,
+  }
+}
+
+/** Copy for each page's header (stencil word, title, subtitle, a short note). */
+export type PageKey = keyof SiteConfig['pages']
+export type PageCopy = { word?: string; title: string; subtitle: string; note: string }
+
+export function getPageCopy(cfg: SiteConfig, key: PageKey): PageCopy {
+  const defaults = siteConfigJson.pages[key] as PageCopy
+  const set = ((cfg.pages ?? {}) as Record<string, Partial<PageCopy>>)[key] ?? {}
+  return { ...defaults, ...set }
+}

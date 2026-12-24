@@ -57,5 +57,46 @@
     "type": "BACKEND",
     "element": "Element · Go"
   },
-  "ticker": ["board member :: Code For All (1,800+ members)", "2x hackathon winner"]
+  "ticker": ["board member :: Code For All (1,800+ members)", "2x hackathon winner"],
+  "hero": {
+    "word": "ANGEL",
+    "focusX": 0.47,
+    "focusY": 0.5,
+    "zoom": 1,
+    "tone": 0.1,
+    "cool": "#2348dc",
+    "warm": "#f8e2c8",
+    "halo": true
+  },
+  "pages": {
+    "home": {
+      "title": "Updates",
+      "subtitle": "Little Opinions I Have",
+      "note": "I like to write about stuff i'm reading or things i'm watching. Occasionally deep dives onto projects I'm working on."
+    },
+    "experience": {
+      "word": "WORK",
+      "title": "Experience",
+      "subtitle": "The Job Log",
+      "note": "Newest first. Each entry lists what I actually shipped."
+    },
+    "projects": {
+      "word": "BUILDS",
+      "title": "Projects",
+      "subtitle": "Builds & Wins",
+      "note": "Source for most of these is public. The confidential one isn't: ask me about it."
+    },
+    "writing": {
+      "word": "NOTES",
+      "title": "Writing",
+      "subtitle": "Notes & Reviews",
+      "note": "Everything I've published, newest first."
+    },
+    "about": {
+      "word": "ABOUT",
+      "title": "About",
+      "subtitle": "Software Engineer / Notes & Reviews",
+      "note": ""
+    }
+  }
 }
