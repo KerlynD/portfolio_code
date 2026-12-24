@@ -15,6 +15,13 @@
       "when": 1790915617102,
       "tag": "0001_emojis",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797965099543,
+      "tag": "0002_experience_months",
+      "breakpoints": true
     }
   ]
 }

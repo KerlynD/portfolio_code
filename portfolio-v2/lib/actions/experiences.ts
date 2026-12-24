@@ -9,6 +9,11 @@ import { dbError, resolveExtId } from '@/lib/db/ext-id'
 
 const csv = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean)
 const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean)
+/** A YYYY-MM month, or null when blank or malformed. */
+const month = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? '').trim()
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(s) ? s : null
+}
 
 function revalidate() {
   updateTag('experiences')
@@ -41,6 +46,9 @@ export async function saveExperience(formData: FormData): Promise<{ error?: stri
       role,
       team: String(formData.get('team') ?? '').trim(),
       period: String(formData.get('period') ?? '').trim(),
+      startMonth: month(formData.get('startMonth')),
+      endMonth: month(formData.get('endMonth')),
+      shortName: String(formData.get('shortName') ?? '').trim() || null,
       description: String(formData.get('description') ?? '').trim(),
       logo: String(formData.get('logo') ?? '').trim() || null,
       logoFallback: String(formData.get('logoFallback') ?? '').trim(),
