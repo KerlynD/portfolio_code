@@ -1,8 +1,8 @@
 /**
- * One month as a small table. `marked` days (a post went up) are bold and underlined;
- * `circled` is today, ringed in blue.
+ * One month as a small table. `marked` days (a post went up) are bold and underlined,
+ * or ringed when `ring` is set; `circled` is today, ringed in blue.
  */
-export default function MonthCalendar({ y, m, marked, circled }: { y: number; m: number; marked: Set<number>; circled?: number }) {
+export default function MonthCalendar({ y, m, marked, circled, ring = false }: { y: number; m: number; marked: Set<number>; circled?: number; ring?: boolean }) {
   const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay()
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate()
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)]
@@ -23,7 +23,7 @@ export default function MonthCalendar({ y, m, marked, circled }: { y: number; m:
         {weeks.map((w, i) => (
           <tr key={i}>
             {w.map((d, j) => (
-              <td key={j} className={[d && d === circled ? 'today' : '', d && marked.has(d) ? 'post' : ''].filter(Boolean).join(' ') || undefined}>
+              <td key={j} className={[d && (d === circled || (ring && marked.has(d))) ? 'today' : '', d && marked.has(d) ? 'post' : ''].filter(Boolean).join(' ') || undefined}>
                 {d ?? ''}
               </td>
             ))}
