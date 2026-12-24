@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { dither, fontFamily, meanLuminance, rows } from '@/lib/cutup/paint'
 import { canvasSafe } from '@/lib/cutup/cors'
+import { usePlainImages } from './PlainImages'
 
 /**
  * An image reduced to two colours (1-bit Atkinson dither). The plain image is in the
  * HTML, so it shows before JS and wherever the canvas can't read it. With no `src`,
- * `text` is typed across the box and dithered instead.
+ * `text` is typed across the box and dithered instead. An image listed in config
+ * `plainImages` is shown as is.
  */
 export default function DitherImg({
   src,
@@ -43,9 +45,11 @@ export default function DitherImg({
   const cv = useRef<HTMLCanvasElement>(null)
   const [drawn, setDrawn] = useState(false)
   const readable = canvasSafe(src)
+  const plainSet = usePlainImages()
+  const plain = !!src && plainSet.has(src)
 
   useEffect(() => {
-    if (src && !readable) return
+    if (plain || (src && !readable)) return
     let lastW = 0
     let lum: number | null = null
     const draw = () => {
@@ -90,10 +94,10 @@ export default function DitherImg({
       el?.removeEventListener('load', draw)
       ro.disconnect()
     }
-  }, [src, readable, text, alt, dark, light, px, contrast, bias, fit, redact])
+  }, [src, readable, plain, text, alt, dark, light, px, contrast, bias, fit, redact])
 
   return (
-    <span ref={wrap} className={`dither${drawn ? ' drawn' : ''} ${className}`.trim()}>
+    <span ref={wrap} className={`dither${plain ? ' plain' : drawn ? ' drawn' : ''} ${className}`.trim()}>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={img} src={src} alt={alt} crossOrigin={readable ? 'anonymous' : undefined} loading={eager ? undefined : 'lazy'} />

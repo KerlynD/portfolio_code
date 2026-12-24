@@ -33,6 +33,7 @@ export async function imagesMigrate(flags: Record<string, string | true>) {
   console.log(`• Database: ${remote ? 'REMOTE (production)' : 'local file'}`)
   console.log(`• Mode: ${apply ? 'apply' : 'dry run (pass --apply to write)'}`)
   if (apply && remote && !flags.prod) die('Refusing to write to a non-file DATABASE_URL without --prod')
+  if (flags.prod && !remote) die('--prod was given, but DATABASE_URL is a local file. Add --env-file .env to load the production URL.')
   if (fake && remote) die('--fake-upload is for local testing only')
   if (apply && !fake && !token) die('BLOB_READ_WRITE_TOKEN is not set')
 

@@ -36,3 +36,13 @@ export const TECH_GROUPS: { label: string; match: (t: string) => boolean }[] = [
   { label: 'AWS / Cloud', match: (t) => /aws|cloud/i.test(t) },
   { label: 'Datadog', match: (t) => /datadog/i.test(t) },
 ]
+
+/** Up to two initials, for an image slot with no image. */
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}

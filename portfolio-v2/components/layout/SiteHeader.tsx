@@ -1,4 +1,5 @@
 import { getSiteConfig, getTickerItems } from '@/lib/content'
+import { getSiteImages } from '@/lib/images'
 import { shortName } from '@/lib/site'
 import Editable from '@/components/edit/Editable'
 import StringListEditor from '@/components/edit/StringListEditor'
@@ -11,7 +12,7 @@ export default async function SiteHeader({ active }: { active?: PageKey }) {
   const cfg = await getSiteConfig()
   return (
     <>
-      <TopBar active={active} name={shortName(cfg.name)} />
+      <TopBar active={active} name={shortName(cfg.name)} icon={getSiteImages(cfg).favicon} />
       <Editable
         label="Ticker"
         editor={

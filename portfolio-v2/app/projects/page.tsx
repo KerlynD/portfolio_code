@@ -17,6 +17,10 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Projects' }
 
+const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+// github.com/owner/repo → repo; anything else stays whole.
+const repoName = (url: string) => bareUrl(url).match(/^github\.com\/[^/]+\/(.+)$/)?.[1] ?? bareUrl(url)
+
 const LINK_LABELS: Record<string, string> = { live: 'Live', github: 'GitHub', devpost: 'Devpost' }
 
 export default async function ProjectsPage() {
@@ -26,6 +30,7 @@ export default async function ProjectsPage() {
   const groups = TECH_GROUPS.map((g) => ({ label: g.label, ids: projects.filter((p) => p.tags.some(g.match)).map((p) => p.id) })).filter((g) => g.ids.length)
   const n = String(projects.length).padStart(2, '0')
   const github = cfg.links.github
+  const repos = projects.filter((p) => p.links?.github)
 
   // Editable DB rows for admins (keyed by extId).
   const rowByExtId = new Map<string, Project>()
@@ -149,12 +154,23 @@ export default async function ProjectsPage() {
         </div>
         <div className="box">
           <p className="box-h">Every repo lives at</p>
+          {github && (
+            <a className="repo-home" href={github} target="_blank" rel="noopener noreferrer">
+              {bareUrl(github)} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          <ul className="repos">
+            {repos.map((p) => (
+              <li key={p.id}>
+                <a href={p.links!.github!} target="_blank" rel="noopener noreferrer">
+                  <span className="repo-name">{p.name}</span>
+                  <span className="repo-dots" aria-hidden="true" />
+                  <span className="repo-path">{repoName(p.links!.github!)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
           <span className="tabs">
-            {github && (
-              <a className="tab" href={github} target="_blank" rel="noopener noreferrer">
-                {github.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-              </a>
-            )}
             <Link className="tab" href="/experience">
               Where I built them
             </Link>

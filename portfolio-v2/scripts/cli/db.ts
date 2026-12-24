@@ -47,6 +47,7 @@ export async function dbMigrate(flags: Record<string, string | true>) {
   console.log(`• Database: ${remote ? 'REMOTE (production)' : 'local file'}`)
   console.log(`• Mode: ${apply ? 'apply' : 'dry run (pass --apply to write)'}`)
   if (apply && remote && !flags.prod) die('Refusing to write to a non-file DATABASE_URL without --prod')
+  if (flags.prod && !remote) die('--prod was given, but DATABASE_URL is a local file. Add --env-file .env to load the production URL.')
 
   // Imported late: lib/db reads DATABASE_URL at import time, after --env-file is loaded.
   const { sql } = await import('drizzle-orm')

@@ -7,6 +7,7 @@ import { useEdit } from '@/components/edit/EditProvider'
 import { slugify, excerptFrom } from '@/lib/slug'
 import type { Post } from '@/lib/db/schema'
 import CoverDrop from './CoverDrop'
+import KeepOriginal from './KeepOriginal'
 import MarkdownField from './MarkdownField'
 
 const AUTOSAVE_MS = 2000
@@ -441,6 +442,7 @@ export default function PostForm({ post, onDone }: { post?: Post; onDone?: () =>
             }}
             onBusy={onBusy}
           />
+          <KeepOriginal src={cover} />
         </div>
       </div>
 

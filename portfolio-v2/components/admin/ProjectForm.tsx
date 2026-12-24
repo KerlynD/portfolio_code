@@ -73,7 +73,7 @@ export default function ProjectForm({ item, onDone }: { item?: Project; onDone?:
         />
       </div>
 
-      <ImageField name="image" label="Cover image" defaultValue={item?.image} />
+      <ImageField name="image" label="Cover image" defaultValue={item?.image} speckle />
 
       <div className="field">
         <label>Tags (comma-separated)</label>
